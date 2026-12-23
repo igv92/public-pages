@@ -1,0 +1,3437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mar de China — Hong Kong, Cantón, Taiwán y Macao</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Paleta "Laca y jade" — papel de arroz, mar de noche, jade, laca bermellón, ámbar de farolillo, bambú y pan de oro */
+    --papel: #f6f1e7;
+    --bruma: #e3e6dd;
+    --mar: #123c46;
+    --mar-mid: #1f6a70;
+    --mar-light: #6fa9a6;
+    --ink: #1b2326;
+    --ink-mid: #3f4b4e;
+    --ink-light: #6b7779;
+    --laca: #a02a1c;
+    --laca-light: #cf5a45;
+    --ambar: #b85f22;
+    --bambu: #457238;
+    --jade: #17585a;
+    --gold: #9a7226;
+    --gold-light: #dcb860;
+    --piedra: #5f6462;
+    --olas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='white' stroke-width='1.2'%3E%3Cg id='a'%3E%3Ccircle cx='32' cy='32' r='31'/%3E%3Ccircle cx='32' cy='32' r='23'/%3E%3Ccircle cx='32' cy='32' r='15'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3Cpath d='M0 1A31 31 0 0 1 16 5.500M64 1A31 31 0 0 0 48 5.500M0 9A23 23 0 0 1 9 10.800M64 9A23 23 0 0 0 55 10.800M0 17A15 15 0 0 1 3 17.300M64 17A15 15 0 0 0 61 17.300'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--papel);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  strong { font-weight: 600; }
+  a { color: var(--mar-mid); }
+
+  /* ---- HEADER ---- */
+  .header {
+    background: var(--mar);
+    padding: 3.2rem 2rem 2.6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--olas);
+    background-size: 64px 32px;
+    opacity: 0.10;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(160,42,28,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 40%, rgba(18,60,70,0.0) 0%, rgba(8,26,32,0.55) 100%);
+  }
+  .header > * { position: relative; z-index: 1; }
+  .header-ornament {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-light);
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .header h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 5vw, 3.1rem);
+    color: var(--papel);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+  .header h1 span { color: var(--gold-light); }
+  .header-sub {
+    font-style: italic;
+    color: rgba(246,241,231,0.7);
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+  }
+  .header-dates {
+    display: inline-block;
+    margin-top: 1.2rem;
+    padding: 0.4rem 1.5rem;
+    border: 1px solid rgba(220,184,96,0.5);
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    background: rgba(8,26,32,0.35);
+  }
+  .tile-strip {
+    height: 14px;
+    background-color: var(--mar-mid);
+    background-image: var(--olas);
+    background-size: 14px 7px;
+    opacity: 0.9;
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 2rem;
+    margin: 2.2rem 0 1rem;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--bruma); }
+  .divider-tile {
+    width: 14px; height: 14px; flex-shrink: 0;
+    background-color: var(--mar-mid);
+    background-image: var(--olas);
+    background-size: 14px 7px;
+    transform: rotate(45deg);
+    opacity: 0.8;
+  }
+  .divider-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ---- WARNINGS ---- */
+  .warnings {
+    margin: 0 2rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 0.75rem;
+  }
+  .warning-card {
+    background: var(--bruma);
+    border-left: 3px solid var(--mar);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .warning-card.laca  { border-left-color: var(--laca); }
+  .warning-card.gold  { border-left-color: var(--gold); }
+  .warning-card.bambu { border-left-color: var(--bambu); }
+  .warning-card.ambar { border-left-color: var(--ambar); }
+  .warning-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--mar);
+    margin-bottom: 0.25rem;
+  }
+  .warning-card.laca  .warning-label { color: var(--laca); }
+  .warning-card.gold  .warning-label { color: var(--gold); }
+  .warning-card.bambu .warning-label { color: var(--bambu); }
+  .warning-card.ambar .warning-label { color: var(--ambar); }
+  .warning-text { font-size: 0.9rem; color: var(--ink-mid); line-height: 1.45; }
+
+  /* ---- LIGHT TABLE ---- */
+  .light-table {
+    margin: 0 2rem 2rem;
+    background: white;
+    border-radius: 6px;
+    padding: 1rem 1.3rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 2px 12px rgba(18,60,70,0.07);
+    overflow-x: auto;
+  }
+  .light-table table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 480px; }
+  .light-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    text-align: left;
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--bruma);
+  }
+  .light-table td { padding: 0.4rem 0.6rem; color: var(--ink-mid); border-bottom: 1px solid rgba(227,230,221,0.6); }
+  .light-table tr:last-child td { border-bottom: none; }
+  .light-table .highlight { color: var(--gold); font-weight: 600; }
+  .light-table .blue { color: var(--mar-mid); font-weight: 600; }
+  .light-note { font-size: 0.8rem; font-style: italic; color: var(--ink-light); margin-top: 0.6rem; }
+
+  /* ---- INFO CARDS ---- */
+  .section-block { margin: 0 2rem 2.5rem; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .info-card {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 1px 6px rgba(18,60,70,0.05);
+    border-top: 3px solid var(--mar);
+  }
+  .info-card.laca  { border-top-color: var(--laca); }
+  .info-card.bambu { border-top-color: var(--bambu); }
+  .info-card.ambar { border-top-color: var(--ambar); }
+  .info-card.gold  { border-top-color: var(--gold); }
+  .info-card h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mar);
+    margin-bottom: 0.6rem;
+  }
+  .info-card.laca h4  { color: var(--laca); }
+  .info-card.bambu h4 { color: var(--bambu); }
+  .info-card.ambar h4 { color: var(--ambar); }
+  .info-card.gold h4  { color: var(--gold); }
+  .card-item {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.86rem;
+    color: var(--ink-mid);
+    margin-bottom: 0.45rem;
+    line-height: 1.42;
+  }
+  .card-item::before { content: '—'; position: absolute; left: 0; top: 0; color: var(--mar-light); font-size: 0.7rem; }
+  .card-item.safe { color: var(--bambu); }
+  .card-item.safe::before { content: '✓'; color: var(--bambu); }
+  .card-item.avoid { color: var(--laca); }
+  .card-item.avoid::before { content: '⚠'; color: var(--laca); }
+  .phrase { font-style: italic; color: var(--mar); font-weight: 600; }
+
+  /* ---- DAY SECTION ---- */
+  .day-section { margin-bottom: 2.5rem; }
+  .day-header {
+    padding: 1.3rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: var(--olas);
+    background-size: 48px 24px;
+    opacity: 0.07;
+  }
+  .day-header > * { position: relative; }
+  .day-numeral {
+    font-family: 'Cinzel', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #fff;
+    width: 3.2rem; height: 3.2rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.07);
+    flex-shrink: 0;
+  }
+  .day-info h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--papel);
+    letter-spacing: 0.07em;
+  }
+  .day-info p { font-style: italic; color: rgba(255,255,255,0.62); font-size: 0.92rem; }
+  .day-badge {
+    margin-left: auto;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid rgba(255,255,255,0.28);
+    color: rgba(255,255,255,0.7);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* ---- CARDS GRID ---- */
+  .days-grid {
+    padding: 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  .day-card {
+    background: white;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(18,60,70,0.07);
+    border: 1px solid rgba(18,60,70,0.08);
+  }
+  .day-card-header {
+    padding: 0.85rem 1.2rem 0.7rem;
+    border-bottom: 1px solid var(--bruma);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "block place" "date date";
+    align-items: baseline;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+  }
+  .card-block { grid-area: block; font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-light); white-space: nowrap; }
+  .card-date  { grid-area: date; text-align: center; font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .card-title { grid-area: place; text-align: right; font-style: italic; font-size: 0.85rem; color: var(--ink-light); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .day-card-body { padding: 1rem 1.2rem; }
+
+  /* ---- TIME BLOCKS ---- */
+  .time-block {
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--bruma);
+  }
+  .time-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .time-tag {
+    flex-shrink: 0;
+    width: 2.2rem; height: 2.2rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    margin-top: 0.1rem;
+  }
+  .time-tag.morning   { background: rgba(154,114,38,0.13); }
+  .time-tag.afternoon { background: rgba(18,60,70,0.09); }
+  .time-tag.evening   { background: rgba(27,35,38,0.08); }
+  .time-tag.transit   { background: rgba(111,169,166,0.15); }
+  .time-tag.golden    { background: rgba(220,184,96,0.2); }
+  .time-tag.food      { background: rgba(69,114,56,0.11); }
+  .time-tag.rest      { background: rgba(95,100,98,0.1); }
+  .time-content { flex: 1; min-width: 0; }
+  .time-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 0.15rem;
+    display: block;
+  }
+  .activity-name { font-size: 0.97rem; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 0.2rem; }
+  .activity-detail { font-size: 0.84rem; color: var(--ink-mid); font-style: italic; line-height: 1.45; }
+  .activity-detail strong { font-style: normal; color: var(--ink); }
+  .activity-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+
+  /* ---- TAGS ---- */
+  .tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.13em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .tag.reserve   { color: var(--laca);       border-color: var(--laca);       background: rgba(160,42,28,0.06); }
+  .tag.price     { color: var(--gold);       border-color: var(--gold);       background: rgba(154,114,38,0.07); }
+  .tag.tip       { color: var(--mar-mid); border-color: var(--mar-mid); background: rgba(31,106,112,0.06); }
+  .tag.transport { color: var(--jade);   border-color: var(--jade);   background: rgba(23,88,90,0.06); }
+  .tag.fodmap    { color: var(--bambu);      border-color: var(--bambu);      background: rgba(69,114,56,0.08); font-weight: 600; }
+  .tag.warning   { color: var(--ambar); border-color: var(--ambar); background: rgba(184,95,34,0.07); }
+  .tag.free      { color: #2f6a45;           border-color: #2f6a45;           background: rgba(47,106,69,0.06); }
+  .tag.photo     { color: #7a2f63;           border-color: #7a2f63;           background: rgba(122,47,99,0.06); }
+  .tag.rain      { color: var(--piedra);    border-color: var(--piedra);    background: rgba(95,100,98,0.07); }
+
+  /* ---- FOOD HIGHLIGHT ---- */
+  .food-highlight {
+    background: rgba(69,114,56,0.06);
+    border: 1px solid rgba(69,114,56,0.2);
+    border-radius: 4px;
+    padding: 0.6rem 0.9rem;
+    margin-top: 0.3rem;
+  }
+  .food-highlight .resto { font-weight: 600; font-size: 0.92rem; color: var(--ink); }
+  .food-highlight .resto span { font-weight: 300; font-size: 0.78rem; }
+  .food-highlight .dish  { font-style: italic; font-size: 0.83rem; color: var(--ink-mid); line-height: 1.45; }
+  .food-highlight .dish strong { font-style: normal; color: var(--ink); }
+
+  /* ---- ROUTE ---- */
+  .route {
+    background: rgba(23,88,90,0.05);
+    border: 1px solid rgba(23,88,90,0.18);
+    border-radius: 4px;
+    padding: 0.7rem 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .route-step { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.82rem; color: var(--ink-mid); padding: 0.18rem 0; line-height: 1.4; }
+  .route-step .dot { width: 7px; height: 7px; background: var(--mar-light); flex-shrink: 0; margin-top: 0.45rem; transform: rotate(45deg); }
+  .route-arrow { font-size: 0.75rem; color: var(--mar-light); padding-left: 0.1rem; }
+
+  /* ---- BACKUP ---- */
+  .backup {
+    margin: 1rem 2rem 1.5rem;
+    background: var(--bruma);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    border-left: 3px solid var(--piedra);
+  }
+  .backup-icon { font-size: 0.95rem; margin-top: 0.1rem; flex-shrink: 0; }
+  .backup-text { font-size: 0.84rem; color: var(--ink-mid); font-style: italic; line-height: 1.45; }
+  .backup-text strong { font-style: normal; color: var(--ink); }
+
+  /* ---- FODMAP SEMÁFORO ---- */
+  .dish-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.6rem; margin-bottom: 1.2rem; }
+  .dish-card {
+    background: white;
+    border-radius: 4px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    border-left: 4px solid var(--bambu);
+  }
+  .dish-card.amber { border-left-color: var(--gold); }
+  .dish-card.red   { border-left-color: var(--laca); }
+  .dish-card .dname { font-weight: 600; font-size: 0.92rem; color: var(--ink); }
+  .dish-card .dname small { font-weight: 400; font-size: 0.75rem; color: var(--ink-light); font-style: italic; }
+  .dish-card .ddesc { font-size: 0.82rem; color: var(--ink-mid); line-height: 1.4; }
+  .dish-card .dkcal { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--gold); margin-top: 0.25rem; }
+
+  /* ---- RESTAURANT CARDS ---- */
+  .resto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.75rem; }
+  .resto-card {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 1px 6px rgba(18,60,70,0.05);
+  }
+  .resto-card h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--laca);
+    margin-bottom: 0.25rem;
+  }
+  .resto-card .where { font-size: 0.78rem; font-style: italic; color: var(--ink-light); margin-bottom: 0.45rem; }
+  .resto-card p { font-size: 0.85rem; color: var(--ink-mid); line-height: 1.42; }
+  .resto-card .meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+  .sub-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin: 1.3rem 0 0.6rem;
+  }
+
+  /* ---- PHOTO CARDS ---- */
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+  .photo-card {
+    background: white;
+    border-radius: 4px;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    border-left: 3px solid #7a2f63;
+  }
+  .photo-card.wide { grid-column: 1 / -1; border-left-color: var(--gold); }
+  .photo-card h4 { font-family: 'Cinzel', serif; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #7a2f63; margin-bottom: 0.4rem; }
+  .photo-card.wide h4 { color: var(--gold); }
+  .photo-detail { font-size: 0.85rem; color: var(--ink-mid); line-height: 1.45; }
+  .photo-meta { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); margin-top: 0.5rem; }
+
+  /* ---- BOOKING LIST ---- */
+  .booking-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .booking-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 1px 4px rgba(18,60,70,0.04);
+  }
+  .booking-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .booking-dot.red    { background: #c0392b; }
+  .booking-dot.yellow { background: var(--gold); }
+  .booking-dot.green  { background: #2f8a55; }
+  .booking-dot.done   { background: var(--mar-mid); }
+  .booking-name { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+  .booking-when { font-size: 0.8rem; font-style: italic; color: var(--ink-light); line-height: 1.4; }
+  .booking-urgency { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--ink-light); }
+  .booking-price { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--gold); white-space: nowrap; }
+
+  /* ---- BUDGET ---- */
+  .budget-box {
+    background: white;
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 2px 8px rgba(18,60,70,0.05);
+  }
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bruma);
+    font-size: 0.9rem;
+  }
+  .budget-row.total {
+    border-bottom: none;
+    font-weight: 600;
+    font-size: 1rem;
+    padding-top: 0.7rem;
+    margin-top: 0.3rem;
+    border-top: 2px solid var(--bruma);
+  }
+  .budget-row.optional { font-style: italic; color: var(--ink-light); }
+  .budget-label { color: var(--ink-mid); }
+  .budget-label small { display: block; font-size: 0.76rem; font-style: italic; color: var(--ink-light); }
+  .budget-value { font-family: 'Cinzel', serif; color: var(--gold); white-space: nowrap; }
+
+  /* ---- CHECKLIST ---- */
+  .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; }
+  .check-card { background: white; border-radius: 6px; padding: 0.9rem 1.1rem; border: 1px solid rgba(18,60,70,0.08); }
+  .check-card h4 { font-family: 'Cinzel', serif; font-size: 0.64rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mar); margin-bottom: 0.5rem; }
+  .check-item { display: flex; gap: 0.5rem; font-size: 0.86rem; color: var(--ink-mid); line-height: 1.4; margin-bottom: 0.35rem; }
+  .check-item::before { content: '☐'; color: var(--mar-light); flex-shrink: 0; }
+
+  /* ---- FOOTER ---- */
+  .footer { background: var(--mar); text-align: center; padding: 2rem; margin-top: 3rem; position: relative; overflow: hidden; }
+  .footer::before { content: ''; position: absolute; inset: 0; background-image: var(--olas); background-size: 48px 24px; opacity: 0.08; }
+  .footer p { position: relative; font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.3em; color: rgba(246,241,231,0.6); text-transform: uppercase; }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .header, .day-header { padding-left: 1rem; padding-right: 1rem; }
+    .day-header { flex-wrap: wrap; }
+    .day-badge { margin-left: 0; }
+    .divider { padding: 0 1rem; }
+    .days-grid { padding: 0 1rem; grid-template-columns: 1fr; }
+    .warnings, .light-table, .section-block { margin-left: 1rem; margin-right: 1rem; }
+    .backup { margin-left: 1rem; margin-right: 1rem; }
+    .booking-item { grid-template-columns: auto 1fr; }
+    .booking-urgency, .booking-price { grid-column: 2; }
+  }
+
+  /* ---- MAPA (colapsable) ---- */
+  .map-panel {
+    margin: 0 2rem 1rem;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid rgba(18,60,70,0.08);
+    box-shadow: 0 2px 12px rgba(18,60,70,0.07);
+    overflow: hidden;
+  }
+  .map-panel > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.2rem;
+    border-left: 3px solid var(--mar);
+    user-select: none;
+  }
+  .map-panel > summary::-webkit-details-marker { display: none; }
+  .map-panel > summary:hover { background: rgba(18,60,70,0.03); }
+  .map-sum-icon {
+    width: 2.2rem; height: 2.2rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background-color: var(--mar-mid);
+    background-image: var(--olas);
+    background-size: 22px 11px;
+    color: white; font-size: 1rem; border-radius: 2px;
+  }
+  .map-sum-text { display: flex; flex-direction: column; min-width: 0; }
+  .map-sum-title { font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.12em; color: var(--ink); }
+  .map-sum-sub { font-size: 0.82rem; font-style: italic; color: var(--ink-light); }
+  .chev {
+    margin-left: auto; flex-shrink: 0;
+    width: 0.6rem; height: 0.6rem;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg); transition: transform 0.2s ease;
+    margin-right: 0.3rem; margin-top: -0.25rem;
+  }
+  .map-panel > summary .chev { color: var(--ink-light); }
+  .map-panel[open] > summary .chev { transform: rotate(-135deg); margin-top: 0.25rem; }
+  .map-body { padding: 0 1.2rem 1.1rem; border-top: 1px solid var(--bruma); }
+  .map-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.9rem 0 0.8rem; }
+  .map-filters button {
+    font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 0.4rem 0.8rem; border-radius: 2px; cursor: pointer;
+    border: 1px solid var(--bruma); background: var(--papel); color: var(--ink-mid);
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .map-filters button i { width: 9px; height: 9px; display: inline-block; transform: rotate(45deg); }
+  .map-filters button.active { background: var(--ink); border-color: var(--ink); color: var(--papel); }
+  #trip-map .leaflet-control-layers { border: 1px solid var(--bruma); border-radius: 3px; box-shadow: 0 2px 8px rgba(18,60,70,0.15); font-family: 'Crimson Pro', Georgia, serif; font-size: 0.85rem; color: var(--ink); }
+  #trip-map .leaflet-control-layers-expanded { padding: 0.4rem 0.7rem 0.4rem 0.5rem; }
+  #trip-map .leaflet-control-layers-base label { margin: 0.15rem 0; cursor: pointer; }
+  #trip-map .leaflet-control-layers-selector { accent-color: var(--mar); }
+  #trip-map { height: 440px; border-radius: 4px; border: 1px solid var(--bruma); background: var(--bruma); z-index: 0; }
+  .map-hint { font-size: 0.78rem; font-style: italic; color: var(--ink-light); margin-top: 0.5rem; }
+  .map-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+  .map-chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.8rem; color: var(--ink-mid); text-decoration: none;
+    padding: 0.2rem 0.6rem 0.2rem 0.25rem; border-radius: 99px;
+    background: var(--papel); border: 1px solid var(--bruma);
+  }
+  .map-chip:hover { border-color: var(--mar-light); color: var(--ink); }
+  .map-chip b {
+    width: 1.25rem; height: 1.25rem; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: white; font-size: 0.65rem; font-weight: 600; font-family: 'Cinzel', serif;
+  }
+  .pin {
+    width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+  .pin span { transform: rotate(45deg); color: white; font: 600 11px 'Cinzel', serif; }
+  .pin.base { background: var(--gold); width: 30px; height: 30px; }
+  .pin.base span { font-size: 13px; }
+  .leaflet-tooltip.trip-tip {
+    font-family: 'Crimson Pro', Georgia, serif; font-size: 0.85rem; color: var(--ink);
+    border: 1px solid var(--bruma); border-radius: 3px; box-shadow: 0 2px 8px rgba(18,60,70,0.15); padding: 0.3rem 0.55rem;
+  }
+  .trip-tip small { display: block; color: var(--ink-light); font-style: italic; }
+
+  /* Paneles de contenido: la tarjeta es solo el summary; al abrir, el contenido ocupa el ancho completo de la página */
+  .fold-panel { background: transparent; border: none; box-shadow: none; overflow: visible; border-radius: 0; }
+  .fold-panel > summary {
+    background: white; border-radius: 6px;
+    border: 1px solid rgba(18,60,70,0.08); border-left: 3px solid var(--mar);
+    box-shadow: 0 2px 12px rgba(18,60,70,0.07);
+  }
+  .fold-panel > summary:hover { background: #fdfbf6; }
+  .fold-panel[open] > summary { border-bottom-left-radius: 6px; }
+  .fold-body { padding: 1rem 0 0.6rem; }
+  /* ---- DÍAS COLAPSABLES ---- */
+  .days-toolbar { display: flex; justify-content: flex-end; gap: 0.4rem; margin: 1.6rem 2rem 0.8rem; }
+  #food-panel { margin-top: 2.2rem; }
+  #before-panel { margin-top: 2rem; }
+  .fold-body .warnings { margin: 0 0 1rem; }
+  .fold-body .light-table { margin: 0; }
+  .days-toolbar button {
+    font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 0.35rem 0.75rem; border: 1px solid var(--bruma); background: white; color: var(--ink-mid);
+    border-radius: 2px; cursor: pointer;
+  }
+  .days-toolbar button:hover { border-color: var(--mar-light); color: var(--ink); }
+  .day-header { cursor: pointer; user-select: none; }
+  .day-header:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -4px; }
+  .day-header .chev { color: rgba(255,255,255,0.75); margin-left: 0.6rem; }
+  .day-section.collapsed .day-header .chev { transform: rotate(-45deg); margin-top: 0; }
+  .day-section:not(.collapsed) .day-header .chev { transform: rotate(45deg); }
+  .day-section.collapsed .day-body { display: none; }
+  .day-section.collapsed { margin-bottom: 0.6rem; }
+  .day-section.collapsed .day-header { margin-bottom: 0; }
+
+  @media (max-width: 600px) {
+    .map-panel { margin: 0 1rem 0.8rem; }
+    .map-body { padding: 0 0.8rem 0.9rem; }
+    .fold-body { padding: 0.8rem 0 0.4rem; }
+    #trip-map { height: 360px; }
+    .days-toolbar { margin: 1.2rem 1rem 0.8rem; }
+    #before-panel { margin-top: 1.5rem; }
+    .fold-body .warnings, .fold-body .light-table { margin-left: 0; margin-right: 0; }
+    .day-header .chev { position: absolute; right: 1.1rem; top: 1.6rem; }
+  }
+
+  /* ---- DEGRADADO PROPIO DE CADA DÍA ---- */
+  .day-header.d13 { background: linear-gradient(135deg, #3a1040 0%, #8c1f56 55%, #c8402f 100%); }
+  .day-card-header.d13 { background: rgba(140,31,86,0.07); }
+  .day-header.d14 { background: linear-gradient(135deg, #5a1f12 0%, #8f3a1c 55%, #bf5d2a 100%); }
+  .day-card-header.d14 { background: rgba(143,58,28,0.07); }
+  .day-header.d15 { background: linear-gradient(135deg, #6a2a0e 0%, #a5511c 55%, #d07f35 100%); }
+  .day-card-header.d15 { background: rgba(165,81,28,0.07); }
+  .day-header.d16 { background: linear-gradient(135deg, #702015 0%, #b04420 55%, #db8a3a 100%); }
+  .day-card-header.d16 { background: rgba(176,68,32,0.07); }
+  .day-header.d17 { background: linear-gradient(135deg, #231f52 0%, #46388a 55%, #7a56a8 100%); }
+  .day-card-header.d17 { background: rgba(70,56,138,0.07); }
+  .day-header.d18 { background: linear-gradient(135deg, #1b2a5e 0%, #34509a 55%, #6f7fc4 100%); }
+  .day-card-header.d18 { background: rgba(52,80,154,0.07); }
+  .day-header.d19 { background: linear-gradient(135deg, #3a1a4e 0%, #74306f 55%, #b8485f 100%); }
+  .day-card-header.d19 { background: rgba(116,48,111,0.07); }
+  .day-header.d20 { background: linear-gradient(135deg, #16301f 0%, #2f5a35 55%, #6d8f3e 100%); }
+  .day-card-header.d20 { background: rgba(47,90,53,0.07); }
+  .day-header.d21 { background: linear-gradient(135deg, #4a2a10 0%, #9a5a1c 55%, #d9a03a 100%); }
+  .day-card-header.d21 { background: rgba(154,90,28,0.07); }
+  .day-header.d22 { background: linear-gradient(135deg, #6e1a16 0%, #a93221 55%, #d1662f 100%); }
+  .day-card-header.d22 { background: rgba(169,50,33,0.07); }
+  .day-header.d23 { background: linear-gradient(135deg, #0f4a5c 0%, #1f7f8c 55%, #e08a3c 100%); }
+  .day-card-header.d23 { background: rgba(31,127,140,0.07); }
+  .day-header.d24 { background: linear-gradient(135deg, #123a66 0%, #2a6399 55%, #d9a640 100%); }
+  .day-card-header.d24 { background: rgba(42,99,153,0.07); }
+  .day-header.d25 { background: linear-gradient(135deg, #1a4a52 0%, #3f8a86 55%, #c98aa0 100%); }
+  .day-card-header.d25 { background: rgba(63,138,134,0.07); }
+  .day-header.d26 { background: linear-gradient(135deg, #0d3b2e 0%, #1f6e55 55%, #7fae5a 100%); }
+  .day-card-header.d26 { background: rgba(31,110,85,0.07); }
+  .day-header.d27 { background: linear-gradient(135deg, #0b2b36 0%, #17585a 55%, #b0301f 100%); }
+  .day-card-header.d27 { background: rgba(23,88,90,0.07); }
+  .header::after { background: radial-gradient(ellipse at 50% 125%, rgba(160,42,28,0.62) 0%, transparent 62%), radial-gradient(ellipse at 50% 40%, rgba(18,60,70,0) 0%, rgba(8,26,32,0.6) 100%); }
+  .zh { font-family: 'Noto Sans TC','PingFang TC','Microsoft JhengHei','Crimson Pro',sans-serif; font-style: normal; }
+  .light-table table { min-width: 620px; }
+  .day-numeral.long { font-size: 1.15rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-ornament">◆ Itinerario de viaje ◆</div>
+  <h1>Mar de <span>China</span></h1>
+  <p class="header-sub">Neón en Kowloon · leones en Foshan · amanecer en Alishan · Portugal en Macao · hora azul en Lugard Road</p>
+  <div class="header-dates">12 – 28 enero 2027 · Solo · BRU ⇄ HKG · 14 noches · Hong Kong, Cantón, Taiwán y Macao</div>
+</div>
+<div class="tile-strip"></div>
+
+<details class="map-panel fold-panel" id="before-panel">
+  <summary>
+    <span class="map-sum-icon">🧳</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Antes de salir</span>
+      <span class="map-sum-sub">De 25 °C a 0 °C · Año Nuevo chino · la frase FODMAP · ocaso entre 17:26 y 18:08, hora azul de 9 min</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+<div class="warnings">
+  <div class="warning-card gold">
+    <div class="warning-label">🧥 De 25 °C a 0 °C</div>
+    <div class="warning-text">Tainan ronda los 24 °C de día y Alishan baja a 0-5 °C de madrugada. Son 24 horas de diferencia. Forro polar + chaqueta ligera de plumas + chubasquero, y todo por capas. La costa de Jiufen es húmeda en enero; Hong Kong, Cantón y Macao, frescos y bastante secos (12-19 °C).</div>
+  </div>
+  <div class="warning-card laca">
+    <div class="warning-label">🧧 Antes del Año Nuevo</div>
+    <div class="warning-text">El Año Nuevo chino cae el <strong>6 de febrero</strong> y la gran operación salida se espera desde el 22 de enero, más o menos. Por eso el continente va primero. En Taiwán y Hong Kong verás los adornos y los mercados montándose, sin los cierres.</div>
+  </div>
+  <div class="warning-card bambu">
+    <div class="warning-label">🥗 FODMAP — la frase</div>
+    <div class="warning-text">Cantonés: <span class="phrase zh">唔該，唔要蒜、唔要洋蔥</span> (<em>m̀h-gōi, m̀h yiu syun, m̀h yiu yèuhng chūng</em>). Mandarín: <span class="phrase zh">不要蒜，不要洋蔥，不要紅蔥頭</span> (<em>bú yào suàn, bú yào yángcōng, bú yào hóngcōngtóu</em>): sin ajo, sin cebolla, sin chalota. Guárdala como foto en el móvil. La base segura del viaje es <strong>arroz + proteína + jengibre + soja</strong>.</div>
+  </div>
+  <div class="warning-card ambar">
+    <div class="warning-label">🔋 Baterías externas</div>
+    <div class="warning-text">Máximo <strong>dos</strong>, de hasta <strong>100 Wh</strong>, siempre en cabina. Ni Cathay ni EVA dejan usarlas a bordo. En vuelos internos de China exigen el sello 3C; tú no haces ninguno, pero si compras una allí, que lo lleve.</div>
+  </div>
+</div>
+
+<div class="light-table">
+  <table>
+    <tr><th></th><th>Alba</th><th>Amanecer</th><th>Golden hour</th><th>Atardecer</th><th>Hora azul</th></tr>
+    <tr><td><strong>mi 13</strong> · Hong Kong</td><td>06:40</td><td>07:05</td><td class="highlight">17:26 – 17:58</td><td class="highlight">17:58</td><td class="blue">18:13 – 18:22</td></tr>
+    <tr><td><strong>ju 14</strong> · Cantón</td><td>06:45</td><td>07:10</td><td class="highlight">17:29 – 18:01</td><td class="highlight">18:01</td><td class="blue">18:16 – 18:25</td></tr>
+    <tr><td><strong>vi 15</strong> · Cantón</td><td>06:45</td><td>07:10</td><td class="highlight">17:30 – 18:01</td><td class="highlight">18:01</td><td class="blue">18:17 – 18:26</td></tr>
+    <tr><td><strong>sá 16</strong> · Foshan</td><td>06:46</td><td>07:10</td><td class="highlight">17:31 – 18:03</td><td class="highlight">18:03</td><td class="blue">18:18 – 18:28</td></tr>
+    <tr><td><strong>do 17</strong> · Taipéi</td><td>06:15</td><td>06:40</td><td class="highlight">16:54 – 17:26</td><td class="highlight">17:26</td><td class="blue">17:42 – 17:51</td></tr>
+    <tr><td><strong>lu 18</strong> · Taipéi</td><td>06:15</td><td>06:40</td><td class="highlight">16:55 – 17:27</td><td class="highlight">17:27</td><td class="blue">17:43 – 17:52</td></tr>
+    <tr><td><strong>ma 19</strong> · Jiufen</td><td>06:14</td><td>06:39</td><td class="highlight">16:54 – 17:26</td><td class="highlight">17:26</td><td class="blue">17:42 – 17:51</td></tr>
+    <tr><td><strong>mi 20</strong> · Alishan</td><td>06:16</td><td>06:40</td><td class="highlight">17:03 – 17:34</td><td class="highlight">17:34</td><td class="blue">17:50 – 17:59</td></tr>
+    <tr><td><strong>ju 21</strong> · Alishan / Tainan</td><td>06:17</td><td>06:42*</td><td class="highlight">17:07 – 17:38</td><td class="highlight">17:38</td><td class="blue">17:54 – 18:03</td></tr>
+    <tr><td><strong>vi 22</strong> · Tainan</td><td>06:17</td><td>06:41</td><td class="highlight">17:08 – 17:39</td><td class="highlight">17:39</td><td class="blue">17:54 – 18:03</td></tr>
+    <tr><td><strong>sá 23</strong> · Kaohsiung</td><td>06:16</td><td>06:40</td><td class="highlight">17:09 – 17:40</td><td class="highlight">17:40</td><td class="blue">17:55 – 18:04</td></tr>
+    <tr><td><strong>do 24</strong> · Macao</td><td>06:42</td><td>07:06</td><td class="highlight">17:37 – 18:08</td><td class="highlight">18:08</td><td class="blue">18:23 – 18:32</td></tr>
+    <tr><td><strong>lu 25</strong> · Hong Kong</td><td>06:40</td><td>07:04</td><td class="highlight">17:35 – 18:06</td><td class="highlight">18:06</td><td class="blue">18:22 – 18:31</td></tr>
+    <tr><td><strong>ma 26</strong> · Tai O</td><td>06:41</td><td>07:05</td><td class="highlight">17:37 – 18:08</td><td class="highlight">18:08</td><td class="blue">18:23 – 18:32</td></tr>
+    <tr><td><strong>mi 27</strong> · Hong Kong</td><td>06:39</td><td>07:04</td><td class="highlight">17:37 – 18:08</td><td class="highlight">18:08</td><td class="blue">18:23 – 18:32</td></tr>
+  </table>
+  <div class="light-note">Hora local, la misma en todo el viaje (UTC+8, siete horas más que en España). * El amanecer del 21 en Zhushan se ve más tarde, hacia las 07:00, porque el sol sale por detrás del Yushan: manda el cartel de las 16:30 del día 20. Regla del viaje: <strong>en el mirador 45 minutos antes del ocaso</strong> y quieto hasta que acabe la hora azul, que aquí dura solo nueve minutos.</div>
+</div>
+
+  </div>
+</details>
+
+<details class="map-panel" id="map-panel">
+  <summary>
+    <span class="map-sum-icon">🗺️</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Mapa del viaje</span>
+      <span class="map-sum-sub">Los quince días sobre el plano · toca un punto para abrirlo en Google Maps</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="map-body">
+    <div class="map-filters" id="map-filters">
+      <button class="active" data-day="all">Todos</button>
+      <button data-day="13"><i style="background:#8c1f56"></i>mi 13</button>
+      <button data-day="14"><i style="background:#8f3a1c"></i>ju 14</button>
+      <button data-day="15"><i style="background:#a5511c"></i>vi 15</button>
+      <button data-day="16"><i style="background:#b04420"></i>sá 16</button>
+      <button data-day="17"><i style="background:#46388a"></i>do 17</button>
+      <button data-day="18"><i style="background:#34509a"></i>lu 18</button>
+      <button data-day="19"><i style="background:#74306f"></i>ma 19</button>
+      <button data-day="20"><i style="background:#2f5a35"></i>mi 20</button>
+      <button data-day="21"><i style="background:#9a5a1c"></i>ju 21</button>
+      <button data-day="22"><i style="background:#a93221"></i>vi 22</button>
+      <button data-day="23"><i style="background:#1f7f8c"></i>sá 23</button>
+      <button data-day="24"><i style="background:#2a6399"></i>do 24</button>
+      <button data-day="25"><i style="background:#3f8a86"></i>lu 25</button>
+      <button data-day="26"><i style="background:#1f6e55"></i>ma 26</button>
+      <button data-day="27"><i style="background:#17585a"></i>mi 27</button>
+    </div>
+    <div id="trip-map" role="region" aria-label="Mapa interactivo del viaje"></div>
+    <div class="map-hint">El número sigue el orden del día. ★ = zona donde duermes. Arriba a la derecha (▤) cambias el estilo del mapa. Pasa el ratón para ver el nombre; un clic abre el sitio en Google Maps. En China usa Amap: Google Maps desplaza los puntos unos 500 m.</div>
+    <div class="map-chips" id="map-chips"></div>
+  </div>
+</details>
+
+<details class="map-panel fold-panel" id="context-panel">
+  <summary>
+    <span class="map-sum-icon">🧭</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Contexto local &amp; práctico</span>
+      <span class="map-sum-sub">Cómo moverse · pagos y propinas · frases · barrios · errores típicos · seguridad</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="cards-grid">
+    <div class="info-card">
+      <h4>🚇 Cómo se mueve la gente</h4>
+      <div class="card-item"><strong>Hong Kong:</strong> Octopus en Apple Wallet para MTR, bus, tranvía, ferry y tiendas. El MTR gana a todo menos al tranvía y al Star Ferry, que se cogen por gusto.</div>
+      <div class="card-item"><strong>Cantón y Foshan:</strong> metro con el código QR de Alipay y DiDi dentro de la misma app. Los taxis de calle, solo si la app falla.</div>
+      <div class="card-item"><strong>Taiwán:</strong> EasyCard para todo lo urbano y los trenes locales. La alta velocidad deja fuera del centro, menos en Taipéi.</div>
+      <div class="card-item"><strong>Macao:</strong> a pie en el centro, bus con monedas exactas y taxi barato. Los autobuses gratis de los casinos valen para cruzar a Taipa.</div>
+    </div>
+    <div class="info-card gold">
+      <h4>💴 Pagos y propinas</h4>
+      <div class="card-item"><strong>China:</strong> casi todo por Alipay. Los pagos de más de 200 CNY con tarjeta extranjera llevan un 3 %: divídelos.</div>
+      <div class="card-item"><strong>Efectivo:</strong> mercados nocturnos, congee, arroz en cazuela y casi todos los sitios buenos de Tainan. Lleva siempre ~2.000 TWD y ~500 HKD.</div>
+      <div class="card-item"><strong>Propina:</strong> no se espera en China ni en Taiwán. En Hong Kong y Macao los restaurantes ya suman un 10 %.</div>
+      <div class="card-item">Cambio orientativo: 1 € ≈ 9,2 HKD o MOP · 7,6 CNY · 36 TWD.</div>
+    </div>
+    <div class="info-card bambu">
+      <h4>🗣️ Frases útiles</h4>
+      <div class="card-item"><span class="phrase zh">唔該</span> — <em>m̀h-gōi</em>, cantonés: gracias, por favor y perdona, todo en uno (Hong Kong, Cantón, Macao)</div>
+      <div class="card-item"><span class="phrase zh">早晨</span> — <em>jóu sàhn</em>, cantonés: buenos días</div>
+      <div class="card-item"><span class="phrase zh">你好 · 謝謝</span> — <em>nǐ hǎo · xièxie</em>, mandarín: hola · gracias</div>
+      <div class="card-item"><span class="phrase zh">一位</span> — <em>yí wèi</em>: mesa para uno</div>
+      <div class="card-item"><span class="phrase zh">可以拍照嗎？</span> — <em>kěyǐ pāizhào ma?</em>: ¿puedo hacer una foto?</div>
+      <div class="card-item"><span class="phrase zh">醬料分開</span> — <em>jiàngliào fēnkāi</em>: la salsa, aparte</div>
+    </div>
+    <div class="info-card ambar">
+      <h4>🏘️ Barrios que conviene conocer</h4>
+      <div class="card-item"><strong>Yau Ma Tei y Sham Shui Po</strong> (HK) — el Kowloon popular: mercados, neón y congee.</div>
+      <div class="card-item"><strong>Sheung Wan y Sai Ying Pun</strong> (HK) — herbolarios, cafés, templo de Man Mo y tranvía.</div>
+      <div class="card-item"><strong>Xiguan / Liwan</strong> (Cantón) — galerías porticadas, canales y casas de té.</div>
+      <div class="card-item"><strong>Dadaocheng</strong> (Taipéi) — té, telas y fachadas de 1920.</div>
+      <div class="card-item"><strong>West Central</strong> (Tainan) — cien templos y la mejor comida de la isla.</div>
+      <div class="card-item"><strong>Coloane</strong> (Macao) — el pueblo, lejos de los casinos.</div>
+    </div>
+    <div class="info-card laca">
+      <h4>⚠ Errores típicos a evitar</h4>
+      <div class="card-item avoid">Pagar la terraza Sky Terrace del Peak: Lugard Road es gratis y mejor.</div>
+      <div class="card-item avoid">Llegar a Jiufen a mediodía, en la peor hora de grupos.</div>
+      <div class="card-item avoid">Entrar en Taiwán con carne o bocadillos: la multa es seria.</div>
+      <div class="card-item avoid">Clavar los palillos de pie en el arroz: es ofrenda a los muertos.</div>
+      <div class="card-item avoid">Comer o beber en el metro de Taipéi: hay multa, incluso por el agua.</div>
+      <div class="card-item avoid">Sacar conversación política en el continente, o fotografiar policía y controles.</div>
+      <div class="card-item avoid">Confiar en Google Maps en China: usa Amap o Apple Maps.</div>
+    </div>
+    <div class="info-card">
+      <h4>🛡️ Seguridad y avisos</h4>
+      <div class="card-item">Cuatro destinos muy seguros, también de noche y solo. El riesgo real es el tráfico de motos en Taiwán.</div>
+      <div class="card-item">En Lion Rock y Elephant Mountain, frontal y agua. Los macacos de Kowloon roban bolsas: nada de comida a la vista.</div>
+      <div class="card-item">Taiwán tiene terremotos: si pasa, agáchate, cúbrete y espera. Revisa los avisos del Ministerio de Exteriores una semana antes.</div>
+      <div class="card-item">Emergencias: <strong>999</strong> en Hong Kong y Macao; en China, <strong>110</strong> policía y <strong>120</strong> ambulancia; en Taiwán, <strong>110</strong> y <strong>119</strong>.</div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<div class="days-toolbar"><button type="button" data-days="expand">Expandir días</button><button type="button" data-days="collapse">Colapsar días</button></div>
+
+<!-- ============ DÍA 13 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d13" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">I</div>
+    <div class="day-info">
+      <h2>Miércoles 13 — Kowloon: aterrizar y neón</h2>
+      <p>Congee en Mong Kok · Sham Shui Po · mercado de fruta · bahía en hora azul · Temple Street</p>
+    </div>
+    <div class="day-badge">Jet lag · ritmo suave</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d13">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">06:35 — Aterrizar y desayunar</div>
+        <div class="card-title">Mong Kok</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">✈️</div>
+          <div class="time-content">
+            <span class="time-label">06:35 — Llega el CX294</span>
+            <div class="activity-name">Airport Express a Kowloon y maleta al hotel</div>
+            <div class="activity-detail">Inmigración y maleta, ~1 h. Activa la Octopus en Apple Wallet antes de salir de la terminal. El tren deja en Kowloon Station; de ahí, taxi corto a Yau Ma Tei. Más barato y más lento: el bus A21, que baja por Nathan Road.</div>
+            <div class="activity-meta"><span class="tag price">105 HKD</span><span class="tag transport">Tren ~22 min</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🥣</div>
+          <div class="time-content">
+            <span class="time-label">09:15 — Primer desayuno</span>
+            <div class="activity-name">Mui Kee Congee, dentro de un mercado municipal</div>
+            <div class="activity-detail">Uno de los pocos sitios que aún cuecen el congee en olla de latón. Está en la planta de comidas cocinadas del mercado de Fa Yuen Street: subes entre puestos de verdura y carne.</div>
+            <div class="food-highlight">
+              <div class="resto">Mui Kee Congee <span>(Fa Yuen St. 123A, 3.ª planta · 07:00-15:00 · cierra martes)</span></div>
+              <div class="dish">Congee de <strong>pescado fresco</strong> o de <strong>cerdo magro</strong> con jengibre. 🟢 Arroz, proteína y jengibre. Sin youtiao (trigo) y sin la parte blanca de la cebolleta. ~350 kcal · 25 g P · 7 g G · 45 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d13">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">10:45 — Barrio de verdad</div>
+        <div class="card-title">Sham Shui Po</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag morning">🔌</div>
+          <div class="time-content">
+            <span class="time-label">10:45 — Calle</span>
+            <div class="activity-name">Apliu Street y las calles de telas</div>
+            <div class="activity-detail">El barrio popular de Kowloon: electrónica de segunda mano, telas, fachadas con toldos y ropa tendida. Buena primera toma de contacto con la calle, sin turismo de masas.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Calle · 18-50</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🥟</div>
+          <div class="time-content">
+            <span class="time-label">12:00 — Dim sum</span>
+            <div class="activity-name">El primer dim sum, en el Tim Ho Wan de barrio</div>
+            <div class="activity-detail">Ve antes de las 12:15 o después de las 14:00 para no hacer cola.</div>
+            <div class="food-highlight">
+              <div class="resto">Tim Ho Wan <span>(Fuk Wing St. 9-11, Sham Shui Po · 08:00-21:30)</span></div>
+              <div class="dish"><strong>Rollitos de arroz con gamba</strong> (cheung fun), con la soja aparte, y <strong>har gow</strong>. 🟢/🟠 El bollo de char siu, la fama de la casa, es de trigo: 🔴. ~450 kcal · 22 g P · 12 g G · 62 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~10 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">🛏️</div>
+          <div class="time-content">
+            <span class="time-label">14:00 — Pausa</span>
+            <div class="activity-name">Mercado de fruta de Yau Ma Tei, check-in y siesta</div>
+            <div class="activity-detail">El mercado mayorista de 1913 queda de camino al hotel. Una siesta de 90 minutos, con alarma, es la mejor inversión del día.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d13">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">17:00 — Bahía y neón</div>
+        <div class="card-title">Tsim Sha Tsui · Temple St</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🌇</div>
+          <div class="time-content">
+            <span class="time-label">17:00 — Ocaso 17:58</span>
+            <div class="activity-name">Paseo de Tsim Sha Tsui, junto al muelle del Star Ferry</div>
+            <div class="activity-detail">El perfil de la isla de frente. El sol cae a la derecha; la foto buena llega con las torres encendidas. Trípode bajo, contra la barandilla.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Hora azul 18:13-18:22</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Arroz en cazuela en Temple Street</div>
+            <div class="activity-detail">Institución de la calle: arroz al carbón con costra crujiente. Suele haber cola en hora punta.</div>
+            <div class="food-highlight">
+              <div class="resto">Hing Kee <span>(Temple St. 15, Yau Ma Tei · 17:30-24:00)</span></div>
+              <div class="dish">Cazuela de <strong>ternera con huevo</strong> o de <strong>pollo</strong>, y la soja la echas tú. 🟠 Pide sin ajo y evita la salchicha lap cheong y las setas. ~700 kcal · 35 g P · 22 g G · 88 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~12 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag evening">🌃</div>
+          <div class="time-content">
+            <span class="time-label">20:15 — De noche</span>
+            <div class="activity-name">Temple Street y los últimos neones de Portland Street</div>
+            <div class="activity-detail">Quedan pocos neones originales: busca el cruce de Portland Street con Changsha Street. Si el cuerpo pide cama, déjalo para el final del viaje.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 f/2.8 · 1/125 · ISO 1600</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> museo M+ y West Kowloon por la tarde (cierra lunes; verificar horario). Bajo los toldos de Temple Street la lluvia mejora la foto: el neón se refleja en el asfalto.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 14 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d14" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">II</div>
+    <div class="day-info">
+      <h2>Jueves 14 — En tren a Cantón</h2>
+      <p>West Kowloon · Qingping · isla de Shamian · Yongqing Fang de noche</p>
+    </div>
+    <div class="day-badge">Frontera · tren rápido</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d14">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">09:15 — Cruzar en tren</div>
+        <div class="card-title">West Kowloon</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🥣</div>
+          <div class="time-content">
+            <span class="time-label">08:15 — Desayuno</span>
+            <div class="activity-name">Fruta del mercado y algo ligero en el hotel</div>
+            <div class="activity-detail">Plátano firme, mandarinas y un yogur sin lactosa de supermercado. Compra también agua para el tren. ~300 kcal · 12 g P · 5 g G · 52 g C.</div>
+            <div class="activity-meta"><span class="tag fodmap">🟢 Seguro</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚄</div>
+          <div class="time-content">
+            <span class="time-label">09:15 — Estación</span>
+            <div class="activity-name">West Kowloon → Guangzhou South</div>
+            <div class="activity-detail">Ve con más de una hora: los dos controles, el de Hong Kong y el de China, se pasan dentro de la estación. Lleva rellena la <strong>tarjeta de llegada de China</strong>. El billete es el pasaporte.</div>
+            <div class="activity-meta"><span class="tag price">251 HKD</span><span class="tag transport">~10:30 · 50-65 min</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚕</div>
+          <div class="time-content">
+            <span class="time-label">11:45 — DiDi</span>
+            <div class="activity-name">Guangzhou South → Liwan</div>
+            <div class="activity-detail">South queda fuera del centro, pero tiene muchos más trenes que East y el total puerta a puerta es parecido. DiDi se pide desde Alipay. En metro hay transbordo y son unos 50 min.</div>
+            <div class="activity-meta"><span class="tag price">~80 CNY</span><span class="tag transport">35-45 min</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d14">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">13:00 — Rollitos y hierbas</div>
+        <div class="card-title">Shangxiajiu · Qingping</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🍥</div>
+          <div class="time-content">
+            <span class="time-label">13:00 — Comer</span>
+            <div class="activity-name">Rollitos de arroz recién hechos</div>
+            <div class="activity-detail">Cantón es la cuna del cheung fun: aquí la lámina es fina, casi transparente, y se cuece al momento.</div>
+            <div class="food-highlight">
+              <div class="resto">Yinji (银记肠粉) <span>(Baohua Rd., Shangxiajiu · 09:00-22:00)</span></div>
+              <div class="dish">Rollito de <strong>ternera con huevo</strong> o de <strong>gamba</strong>, con la salsa aparte. 🟢 Arroz + soja. ~450 kcal · 26 g P · 13 g G · 58 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~5 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag afternoon">🌿</div>
+          <div class="time-content">
+            <span class="time-label">14:30 — Mercado</span>
+            <div class="activity-name">Qingping, el mercado de medicina china</div>
+            <div class="activity-detail">Sacos de raíces, caballitos de mar secos y setas de todos los tamaños. Pide permiso antes de hacer un primer plano a un vendedor.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Detalle · texturas</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d14">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">15:30 — La isla europea</div>
+        <div class="card-title">Shamian</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🌳</div>
+          <div class="time-content">
+            <span class="time-label">15:30 — Ocaso 18:01</span>
+            <div class="activity-name">Isla de Shamian</div>
+            <div class="activity-detail">La antigua concesión franco-británica: 900 metros de villas y banianos separados de la ciudad por un canal. Es el sitio donde las potencias extranjeras vivieron tras la Segunda Guerra del Opio. Luz baja entre los árboles desde las 16:45.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 35-50 mm · retratos de calle</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍗</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Pollo blanco en una casa histórica</div>
+            <div class="activity-detail">La cocina cantonesa busca el sabor del ingrediente, con poca especia: es de las más fáciles para tu dieta.</div>
+            <div class="food-highlight">
+              <div class="resto">Taotaoju (陶陶居) <span>(Longjin West Rd. 155, Liwan · verificar horario)</span></div>
+              <div class="dish"><strong>白切鸡</strong>, pollo blanco templado, con jengibre y sin la salsa de cebolleta, <strong>choy sum</strong> al vapor y arroz blanco. 🟢 ~600 kcal · 45 g P · 24 g G · 50 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~15-20 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag evening">🏮</div>
+          <div class="time-content">
+            <span class="time-label">20:30 — Paseo</span>
+            <div class="activity-name">Yongqing Fang</div>
+            <div class="activity-detail">Callejones de casas Xiguan rehabilitadas junto a un canal, con farolillos y las galerías comerciales de Enning Road al lado.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Reflejos en el canal</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> las galerías porticadas (<em>qilou</em>) de Shangxiajiu y Enning Road se hicieron justo para esto: puedes recorrer el barrio entero sin mojarte. Si el tren falla, sale otro cada pocos minutos.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 15 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d15" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">III</div>
+    <div class="day-info">
+      <h2>Viernes 15 — Xiguan y la Cantón del río</h2>
+      <p>Clan Chen · yum cha en Panxi · Enning Road · Haixinsha en hora azul</p>
+    </div>
+    <div class="day-badge">Arquitectura + skyline</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d15">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">09:00 — Tejados de cerámica</div>
+        <div class="card-title">Clan Chen</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🥣</div>
+          <div class="time-content">
+            <span class="time-label">08:15 — Desayuno</span>
+            <div class="activity-name">Congee de barrio junto al hotel</div>
+            <div class="activity-detail">Cualquier local con vapor y cola. Pide <strong>瘦肉粥</strong>, congee de cerdo magro, sin youtiao. ~320 kcal · 20 g P · 6 g G · 45 g C.</div>
+            <div class="activity-meta"><span class="tag fodmap">🟢 Seguro</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🏯</div>
+          <div class="time-content">
+            <span class="time-label">09:00 — Abre</span>
+            <div class="activity-name">Templo del Clan Chen (陈家祠)</div>
+            <div class="activity-detail">La obra cumbre del estilo Lingnan (1894): tejados con cientos de figuras de cerámica, maderas y ladrillo tallado. Lo pagaron familias Chen de toda la provincia para alojar a sus hijos durante los exámenes imperiales. A primera hora, los patios están casi vacíos.</div>
+            <div class="activity-meta"><span class="tag price">10 CNY</span><span class="tag reserve">Reserva online</span><span class="tag transport">Metro L1</span><span class="tag photo">📷 Tele sobre los tejados</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d15">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">11:15 — Yum cha</div>
+        <div class="card-title">Lago Liwan</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🫖</div>
+          <div class="time-content">
+            <span class="time-label">11:15 — Yum cha</span>
+            <div class="activity-name">Panxi, el jardín-restaurante del lago</div>
+            <div class="activity-detail">Beber té y picar dim sum es <em>el</em> ritual social de Cantón. Panxi lo sirve en pabellones sobre el agua. Golpea la mesa con dos dedos para dar las gracias cuando te sirvan té.</div>
+            <div class="food-highlight">
+              <div class="resto">Panxi (泮溪酒家) <span>(Longjin West Rd. 151 · 10:30-22:00)</span></div>
+              <div class="dish"><strong>Har gow</strong>, <strong>cheung fun</strong> y costillas al vapor sin ajo. Té pu-erh, flojo. 🟢/🟠 Fuera: bollos, rollitos de primavera y pastel de nabo con salchicha. ~550 kcal · 30 g P · 20 g G · 60 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~12 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag afternoon">🎭</div>
+          <div class="time-content">
+            <span class="time-label">13:00 — Pasear</span>
+            <div class="activity-name">Lago Liwan, Enning Road y museo de la Ópera Cantonesa</div>
+            <div class="activity-detail">La calle porticada más larga y mejor conservada de la ciudad, con talleres de cobre todavía en marcha. El museo está dentro del recinto de Yongqing Fang.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Simetrías de arcos</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">🛏️</div>
+          <div class="time-content">
+            <span class="time-label">15:00 — Pausa</span>
+            <div class="activity-name">Descanso en el hotel</div>
+            <div class="activity-detail">Vuelves a salir a las 16:30 con el trípode.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d15">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">17:15 — Skyline</div>
+        <div class="card-title">Zhujiang · Haixinsha</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🗼</div>
+          <div class="time-content">
+            <span class="time-label">17:15 — Ocaso 18:01</span>
+            <div class="activity-name">Haixinsha y Huacheng Square</div>
+            <div class="activity-detail">La Torre de Cantón (604 m) desde el otro lado del río, con la Ópera de Zaha Hadid a la espalda. Es la postal moderna de la ciudad y la mejor es gratis: desde abajo.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Metro ~35 min</span><span class="tag photo">📷 Hora azul 18:17-18:26</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🐟</div>
+          <div class="time-content">
+            <span class="time-label">19:15 — Cena</span>
+            <div class="activity-name">Cocina de Shunde sin salir de la ciudad</div>
+            <div class="activity-detail">Shunde es la cuna de los cocineros cantoneses. Aquí se viene por el pescado.</div>
+            <div class="food-highlight">
+              <div class="resto">Bingsheng Taste (炳胜品味) <span>(Tianhe East Rd. 168 · desde las 11:00)</span></div>
+              <div class="dish"><strong>Pescado al vapor</strong> con soja y jengibre, <strong>verdura salteada sin ajo</strong> y arroz. 🟢 El bollo de piña es 🔴 (trigo y leche). ~600 kcal · 48 g P · 20 g G · 55 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~25 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> Museo de Guangdong, junto a Haixinsha (gratis, con reserva; cierra lunes). Con niebla baja, la torre se corta a media altura: prueba la foto igualmente, queda muy cinematográfica.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 16 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d16" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">IV</div>
+    <div class="day-info">
+      <h2>Sábado 16 — Foshan: leones y hornos</h2>
+      <p>Danza del león en Zumiao · Lingnan Tiandi · horno Nanfeng · maleta hecha</p>
+    </div>
+    <div class="day-badge">Excursión · metro</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d16">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">08:30 — Kung-fu y leones</div>
+        <div class="card-title">Zumiao</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">🚇</div>
+          <div class="time-content">
+            <span class="time-label">08:30 — Metro</span>
+            <div class="activity-name">Línea 1 hasta Xilang + línea Guangfo hasta Zumiao</div>
+            <div class="activity-detail">El metro cruza a otra ciudad sin que lo notes. Desayuna algo por el camino: huevos cocidos y fruta. ~250 kcal · 14 g P · 11 g G · 25 g C.</div>
+            <div class="activity-meta"><span class="tag transport">~1 h</span><span class="tag price">~8 CNY</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🦁</div>
+          <div class="time-content">
+            <span class="time-label">10:00 — Danza del león</span>
+            <div class="activity-name">Templo Ancestral de Foshan (祖庙)</div>
+            <div class="activity-detail">Foshan es la patria de Wong Fei-hung y de Ip Man. La danza del león y las artes marciales se hacen en el patio, al aire libre, a las <strong>10:00, 14:15 y 15:30</strong> (horario hasta el 28 de febrero). Llega a las 09:35 para coger el lateral, con el templo de fondo.</div>
+            <div class="activity-meta"><span class="tag price">Incluida en la entrada</span><span class="tag photo">📷 1/500 · ráfaga · AF-C</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d16">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:15 — Cocina de Shunde</div>
+        <div class="card-title">Lingnan Tiandi</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🐟</div>
+          <div class="time-content">
+            <span class="time-label">12:30 — Comer</span>
+            <div class="activity-name">Pescado al vapor en Lingnan Tiandi</div>
+            <div class="activity-detail">Manzanas de casas Qing restauradas, a 5 minutos del templo. No he podido confirmar un local concreto con garantías: elige en Dianping uno de cocina de Shunde (顺德菜) con cola de gente de aquí.</div>
+            <div class="food-highlight">
+              <div class="resto">Qué pedir <span>(cualquier restaurante de 顺德菜)</span></div>
+              <div class="dish"><strong>清蒸鱼</strong> (pescado al vapor), <strong>白切鸡</strong> (pollo blanco) y arroz. 🟢 La famosa leche de doble piel es 🔴: lactosa. ~550 kcal · 45 g P · 18 g G · 50 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~12 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d16">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">14:15 — Fuego de 500 años</div>
+        <div class="card-title">Shiwan · Cantón</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🏺</div>
+          <div class="time-content">
+            <span class="time-label">14:15 — Cerámica</span>
+            <div class="activity-name">Horno antiguo de Nanfeng (南风古灶)</div>
+            <div class="activity-detail">Un horno-dragón de época Ming que sigue encendido: la ladera entera es el horno. Alrededor hay calles de alfareros y tejados hechos con vasijas.</div>
+            <div class="activity-meta"><span class="tag price">Entrada, verificar</span><span class="tag transport">DiDi ~15 min</span><span class="tag photo">📷 Interior del horno · f/2.8</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🧥</div>
+          <div class="time-content">
+            <span class="time-label">17:30 — Vuelta a Cantón</span>
+            <div class="activity-name">Uniqlo y maleta</div>
+            <div class="activity-detail">Última ocasión cómoda para la chaqueta de plumas de Alishan. Deja la maleta cerrada: mañana sales a las 07:45.</div>
+            <div class="activity-meta"><span class="tag price">~60 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">19:30 — Cena</span>
+            <div class="activity-name">Arroz en cazuela al estilo de Cantón</div>
+            <div class="activity-detail">La versión local, más seca y tostada que la de Hong Kong.</div>
+            <div class="food-highlight">
+              <div class="resto">Chaoji (超记煲仔饭) <span>(Zhuguang Rd. 188, Yuexiu · verificar horario)</span></div>
+              <div class="dish">Cazuela de <strong>pollo</strong> o <strong>ternera</strong>, sin salchicha, con soja aparte. 🟠 ~650 kcal · 35 g P · 18 g G · 85 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> si llueve se cancela la danza del león, que es al aire libre. Prueba la sesión de las 14:15 o cambia el orden y empieza por el horno. <strong>Alternativa:</strong> Shunde (jardín Qinghui y comer allí), a unos 40 min en coche.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 17 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d17" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">V</div>
+    <div class="day-info">
+      <h2>Domingo 17 — Vuelo a Taipéi</h2>
+      <p>Baiyun → Taoyuan · Dihua Street · ocaso en Dadaocheng · mercado de Ningxia</p>
+    </div>
+    <div class="day-badge">Día de traslado</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d17">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">07:45 — Al aeropuerto</div>
+        <div class="card-title">Baiyun</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">🚕</div>
+          <div class="time-content">
+            <span class="time-label">07:45 — DiDi</span>
+            <div class="activity-name">Liwan → aeropuerto de Baiyun</div>
+            <div class="activity-detail">Domingo por la mañana, sin tráfico. Rellena la <strong>TWAC</strong> de Taiwán antes de salir del hotel y no lleves carne, ni embutido ni bocadillos: Taiwán multa por entrarla.</div>
+            <div class="activity-meta"><span class="tag transport">~50 min</span><span class="tag price">~130 CNY</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">✈️</div>
+          <div class="time-content">
+            <span class="time-label">11:25 — BR708</span>
+            <div class="activity-name">EVA Air, directo a Taipéi</div>
+            <div class="activity-detail">Desayuna en el aeropuerto: congee o huevos con arroz. ~400 kcal · 18 g P · 10 g G · 58 g C. A bordo, pide solo el arroz con la proteína si el menú lleva salsa.</div>
+            <div class="activity-meta"><span class="tag transport">Llega 13:35</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d17">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">14:30 — Entrar en Taipéi</div>
+        <div class="card-title">Taoyuan · Main Station</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">🚆</div>
+          <div class="time-content">
+            <span class="time-label">14:30 — Metro</span>
+            <div class="activity-name">Taoyuan → Taipei Main Station</div>
+            <div class="activity-detail">Compra la <strong>EasyCard</strong> en el aeropuerto: vale para metro, bus, trenes locales y tiendas. Exprés violeta, no el azul, que para en todas.</div>
+            <div class="activity-meta"><span class="tag price">~160 TWD</span><span class="tag transport">~38 min</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍙</div>
+          <div class="time-content">
+            <span class="time-label">15:15 — Comer algo</span>
+            <div class="activity-name">Onigiri de supermercado</div>
+            <div class="activity-detail">FamilyMart y 7-Eleven salvan cualquier horario. Atún o salmón; revisa que no lleven ajo ni cebolla (蒜, 洋蔥). ~400 kcal · 14 g P · 8 g G · 66 g C.</div>
+            <div class="activity-meta"><span class="tag fodmap">🟢 Seguro</span><span class="tag price">~2 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d17">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">16:15 — El Taipéi viejo</div>
+        <div class="card-title">Dadaocheng · Ningxia</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🏮</div>
+          <div class="time-content">
+            <span class="time-label">16:15 — Calle</span>
+            <div class="activity-name">Dihua Street</div>
+            <div class="activity-detail">El barrio del té y las telas: fachadas de 1920 con aire barroco, boticas y ultramarinos secos. En las semanas antes del Año Nuevo se llena de puestos; a mediados de enero aún se pasea bien. Los domingos cierra el mercado de telas de Yongle.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Fachadas con luz lateral</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">🌇</div>
+          <div class="time-content">
+            <span class="time-label">17:00 — Ocaso 17:26</span>
+            <div class="activity-name">Muelle de Dadaocheng</div>
+            <div class="activity-detail">El río Tamsui al oeste, puentes y contenedores con terrazas: el atardecer fácil de la ciudad, a 7 min de Dihua.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Hora azul 17:42-17:51</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍗</div>
+          <div class="time-content">
+            <span class="time-label">18:30 — Cena</span>
+            <div class="activity-name">Mercado nocturno de Ningxia</div>
+            <div class="activity-detail">Pequeño, de barrio y casi todo comida. Es el mejor de Taipéi para comer de verdad.</div>
+            <div class="food-highlight">
+              <div class="resto">Puesto 60 · 方家雞肉飯 <span>(Ningxia Rd. · do 17:30-23:00 · cierra lunes)</span></div>
+              <div class="dish"><strong>Arroz con pollo desmenuzado</strong>, sin chalota frita (不要紅蔥頭), y huevo de pato. Completa con <strong>calamar a la plancha</strong> con sal. 🟢 ~600 kcal · 38 g P · 18 g G · 70 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span><span class="tag warning">💶 Efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> Dihua Street tiene soportales; cambia el muelle por una casa de té del barrio (el oolong cargado es 🟠: taza pequeña). <strong>Si se retrasa el vuelo:</strong> ve directo a Ningxia, abre hasta las 23:30.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 18 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d18" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">VI</div>
+    <div class="day-info">
+      <h2>Lunes 18 — De templo a mirador</h2>
+      <p>Longshan al alba · CKS · ganso A Cheng · Elephant Mountain · mercado de Linjiang</p>
+    </div>
+    <div class="day-badge">Taipéi 101 en hora azul</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d18">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">07:15 — Incienso al alba</div>
+        <div class="card-title">Wanhua · CKS</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag morning">🛕</div>
+          <div class="time-content">
+            <span class="time-label">07:15 — Rezos</span>
+            <div class="activity-name">Templo de Longshan</div>
+            <div class="activity-detail">Abre a las 06:00. A esta hora vienen los vecinos, no los grupos: cantos, incienso y luz rasante en el patio. Se entra por la derecha y se sale por la izquierda. Fuera, las callejuelas de hierbas de Wanhua.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Metro</span><span class="tag photo">📷 Contraluz de incienso</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍙</div>
+          <div class="time-content">
+            <span class="time-label">08:45 — Desayuno</span>
+            <div class="activity-name">Onigiri de arroz integral</div>
+            <div class="food-highlight">
+              <div class="resto">玄米御握 <span>(Minsheng W. Rd., callejón 66, n.º 3 · lu-vi 07:00-14:00)</span></div>
+              <div class="dish">Onigiri de <strong>huevo</strong> o de <strong>salmón</strong>. 🟢 Evita kimchi y salsas. ~350 kcal · 14 g P · 9 g G · 52 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~3 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🏛️</div>
+          <div class="time-content">
+            <span class="time-label">10:00 — Cambio de guardia</span>
+            <div class="activity-name">Memorial de Chiang Kai-shek</div>
+            <div class="activity-detail">Una plaza enorme en blanco y azul, con dos teatros de tejado imperial. Buen sitio para leer la relación incómoda de Taiwán con su pasado. El cambio de guardia es a las horas en punto.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Gran angular · simetría</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d18">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:00 — Ganso</div>
+        <div class="card-title">Zhongshan · Dadaocheng</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🪿</div>
+          <div class="time-content">
+            <span class="time-label">12:00 — Comer</span>
+            <div class="activity-name">Ganso ahumado de Yunlin</div>
+            <div class="activity-detail">Recomendado por Michelin y lleno de oficinistas. Llega puntual.</div>
+            <div class="food-highlight">
+              <div class="resto">A Cheng Goose (阿城鵝肉) <span>(Jilin Rd. 105 · 11:30-20:00)</span></div>
+              <div class="dish"><strong>Ganso cocido o ahumado</strong>, <strong>arroz con grasa de ganso</strong> (pregunta si lleva chalota) y verdura hervida sin ajo. 🟢/🟠 ~700 kcal · 48 g P · 32 g G · 52 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~11 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">🫖</div>
+          <div class="time-content">
+            <span class="time-label">13:30 — Pausa</span>
+            <div class="activity-name">Templo de Cisheng y siesta</div>
+            <div class="activity-detail">Los puestos bajo los banianos del templo son el comedor de día de Dadaocheng. Un té y al hotel hasta las 15:15.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d18">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">16:00 — La foto de Taipéi</div>
+        <div class="card-title">Xiangshan · Linjiang</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🐘</div>
+          <div class="time-content">
+            <span class="time-label">16:00 — Ocaso 17:27</span>
+            <div class="activity-name">Elephant Mountain</div>
+            <div class="activity-detail">20-30 min de escaleras empinadas hasta las seis rocas. Estar arriba a las <strong>16:30</strong> para tener sitio. Quédate: el Taipéi 101 se enciende justo en la hora azul. Baja con frontal.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Metro Xiangshan</span><span class="tag photo">📷 Hora azul 17:43-17:52 · trípode</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🦑</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Mercado nocturno de Linjiang</div>
+            <div class="activity-detail">El mercado de los vecinos de Da’an, compacto y a 10 min en taxi.</div>
+            <div class="food-highlight">
+              <div class="resto">Puestos de Linjiang <span>(Linjiang St. · 18:00-24:00)</span></div>
+              <div class="dish"><strong>Calamar o brocheta de pollo a la plancha</strong> solo con sal y pimienta, y <strong>arroz</strong>. Fruta cortada: piña o guayaba firme. 🟢/🟠 Fuera el tofu apestoso y las salsas. ~550 kcal · 40 g P · 14 g G · 62 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span><span class="tag warning">💶 Efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> Huashan 1914 y Songshan Cultural Park, antiguas fábricas con exposiciones. Hoy no cuentes con el Museo del Palacio, Bopiliao ni Treasure Hill: <strong>cierran los lunes</strong>. Si el cielo está mejor el martes, no lo cambies: Jiufen necesita el día entero; sube al mirador hoy aunque haya nubes altas.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 19 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d19" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">VII</div>
+    <div class="day-info">
+      <h2>Martes 19 — Pingxi y Jiufen</h2>
+      <p>Cascada de Shifen · pueblo de gatos de Houtong · Jiufen en hora azul</p>
+    </div>
+    <div class="day-badge">Excursión · lluvia probable</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d19">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">08:00 — El tren del valle</div>
+        <div class="card-title">Ruifang · Shifen</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">🚆</div>
+          <div class="time-content">
+            <span class="time-label">08:00 — Tren</span>
+            <div class="activity-name">Taipéi → Ruifang → Shifen</div>
+            <div class="activity-detail">Tren TRA a Ruifang (40-50 min) y transbordo a la <strong>línea Pingxi</strong>, uno por hora más o menos. Mira la víspera el estado de la línea: se corta con lluvia fuerte.</div>
+            <div class="activity-meta"><span class="tag price">Abono Pingxi ~80 TWD</span><span class="tag transport">~1 h 45</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">💦</div>
+          <div class="time-content">
+            <span class="time-label">10:00 — Cascada</span>
+            <div class="activity-name">Shifen, la cascada más ancha de Taiwán</div>
+            <div class="activity-detail">40 m de ancho, en herradura. 20-30 min a pie desde la estación, con puentes colgantes. En la calle vieja el tren pasa entre las casas: es la foto. Mejor no soltar farolillos: acaban en el bosque.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 1/4 s · ND o f/11</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d19">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:30 — Gatos y carbón</div>
+        <div class="card-title">Houtong</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🍙</div>
+          <div class="time-content">
+            <span class="time-label">12:30 — Comer</span>
+            <div class="activity-name">Picnic de onigiri</div>
+            <div class="activity-detail">Cómpralos por la mañana en 玄米御握 o en un 7-Eleven. En los pueblos casi todo es frito, con fideos o con salsa. ~500 kcal · 22 g P · 12 g G · 75 g C.</div>
+            <div class="activity-meta"><span class="tag fodmap">🟢 Seguro</span><span class="tag price">~5 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag afternoon">🐈</div>
+          <div class="time-content">
+            <span class="time-label">13:15 — Pueblo de gatos</span>
+            <div class="activity-name">Houtong</div>
+            <div class="activity-detail">Pueblo minero que se vaciaba hasta que los gatos lo salvaron. Las ruinas del lavadero de carbón son mejor foto que los gatos. En la misma línea, de vuelta a Ruifang.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 50 mm · f/2.8</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d19">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">15:30 — Farolillos</div>
+        <div class="card-title">Jiufen</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">⛩️</div>
+          <div class="time-content">
+            <span class="time-label">15:30 — Llegar antes</span>
+            <div class="activity-name">Jiufen: escalera de Shuqi y calle vieja</div>
+            <div class="activity-detail">Antiguo pueblo del oro, colgado sobre el mar. Los grupos se van sobre las 17:00-17:30. Primero la parte alta, con vista a la costa; después, la escalera.</div>
+            <div class="activity-meta"><span class="tag transport">Bus ~15 min desde Ruifang</span><span class="tag photo">📷 Costa · ocaso 17:26</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">🏮</div>
+          <div class="time-content">
+            <span class="time-label">17:30 — Hora azul</span>
+            <div class="activity-name">La casa de té A-Mei desde enfrente</div>
+            <div class="activity-detail">Farolillos rojos contra cielo azul: 17:42-17:51 es toda la ventana. Coloca el trípode a las 17:15 en el rellano de enfrente. Con lluvia, la escalera refleja las luces.</div>
+            <div class="activity-meta"><span class="tag photo">📷 f/8 · 2-4 s · ISO 100</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">18:15 — Cena</span>
+            <div class="activity-name">Con balcón sobre la plaza</div>
+            <div class="activity-detail">Edificio de época japonesa donde se rodó <em>Ciudad doliente</em>, de Hou Hsiao-hsien.</div>
+            <div class="food-highlight">
+              <div class="resto">Jiufen Xingyu <span>(Shuqi Rd. 35, 2.º · 11:30-21:30)</span></div>
+              <div class="dish"><strong>Arroz con aceite de pollo</strong> sin chalota y pollo o verdura al vapor. 🟠 El estofado y los xiao long bao llevan ajo, cebolleta o trigo. ~600 kcal · 32 g P · 20 g G · 72 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~10 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> es lo normal en esta costa en enero, y Jiufen mojado es mejor foto. Lleva chubasquero y gamuza. <strong>Si la línea Pingxi está cortada:</strong> bus de sustitución o museo del oro de Jinguashi, a 10 min de Jiufen.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 20 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d20" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral long">VIII</div>
+    <div class="day-info">
+      <h2>Miércoles 20 — Subida a Alishan</h2>
+      <p>Alta velocidad a Chiayi · tren forestal · árboles gigantes · estanques</p>
+    </div>
+    <div class="day-badge">Madrugón · 2.200 m</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d20">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">06:00 — Dos trenes</div>
+        <div class="card-title">Taipéi · Chiayi</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">🚄</div>
+          <div class="time-content">
+            <span class="time-label">06:30 — Alta velocidad</span>
+            <div class="activity-name">Taipéi → Chiayi (~08:00)</div>
+            <div class="activity-detail">La estación de alta velocidad está fuera de la ciudad: taxi hasta la de TRA, donde sale el tren forestal. Deja la maleta grande en Chiayi y sube solo con mochila (verificar consigna). Desayuna a bordo: onigiri y fruta. ~350 kcal · 14 g P · 8 g G · 55 g C.</div>
+            <div class="activity-meta"><span class="tag price">~30 €</span><span class="tag transport">~1 h 30 + taxi 20 min</span><span class="tag reserve">Reservar</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚂</div>
+          <div class="time-content">
+            <span class="time-label">09:00 — Tren n.º 1</span>
+            <div class="activity-name">Alishan Express: de 30 a 2.216 metros</div>
+            <div class="activity-detail">Vía estrecha de 1912, construida por los japoneses para bajar ciprés. Sube en espiral por el monte Dulishan y cruza tres bosques: tropical, templado y de montaña.</div>
+            <div class="activity-meta"><span class="tag price">600 TWD</span><span class="tag reserve">Se agota</span><span class="tag transport">Llega 13:55</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d20">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">14:00 — Llegar arriba</div>
+        <div class="card-title">Estación de Alishan</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🍱</div>
+          <div class="time-content">
+            <span class="time-label">11:30 — Comer en ruta</span>
+            <div class="activity-name">Bento en la parada de Fenqihu</div>
+            <div class="activity-detail">El bento de tren es el plato del pueblo. El tren para lo justo: ten el dinero preparado.</div>
+            <div class="food-highlight">
+              <div class="resto">Fenchihu Hotel <span>(calle vieja de Fenqihu · desde las 09:30)</span></div>
+              <div class="dish"><strong>奮起湖便當</strong> con pollo, arroz y col. 🟠 La marinada lleva soja y puede llevar ajo; deja la salsa y lleva un onigiri por si acaso. ~700 kcal · 35 g P · 25 g G · 82 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~4 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">🎟️</div>
+          <div class="time-content">
+            <span class="time-label">14:15 — Gestiones</span>
+            <div class="activity-name">Check-in y billete del amanecer</div>
+            <div class="activity-detail">Si no lo compraste online, la taquilla de la 2.ª planta abre hasta las <strong>16:30</strong>. A esa misma hora publican el horario del tren de mañana: haz una foto al cartel.</div>
+            <div class="activity-meta"><span class="tag price">150 TWD</span><span class="tag reserve">Imprescindible</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d20">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">15:00 — El bosque</div>
+        <div class="card-title">Bosque de Alishan</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🌲</div>
+          <div class="time-content">
+            <span class="time-label">15:00 — Senda</span>
+            <div class="activity-name">Estanques de las Hermanas y árboles gigantes</div>
+            <div class="activity-detail">Cipreses rojos de más de mil años sobre pasarelas de madera, 2 h sin prisa. A media tarde entra la niebla entre los troncos: es la luz que buscas, no el sol.</div>
+            <div class="activity-meta"><span class="tag price">Parque 150 TWD</span><span class="tag photo">📷 Niebla · 35-50 mm · subexpón -0,7</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">☁️</div>
+          <div class="time-content">
+            <span class="time-label">17:00 — Ocaso 17:34</span>
+            <div class="activity-name">Mar de nubes</div>
+            <div class="activity-detail">Si está despejado por el oeste, el atardecer sobre las nubes puede superar al amanecer. Pregunta en el hotel qué mirador está abierto.</div>
+            <div class="activity-meta"><span class="tag photo">📷 Hora azul 17:50-17:59</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍲</div>
+          <div class="time-content">
+            <span class="time-label">18:30 — Cena</span>
+            <div class="activity-name">Hotpot en la plaza de restaurantes</div>
+            <div class="activity-detail">Casi todo cierra pronto. El más conocido, el hotpot 日出雲起, <strong>cierra los miércoles</strong>: ve a la hilera de restaurantes del aparcamiento.</div>
+            <div class="food-highlight">
+              <div class="resto">Qué pedir <span>(plaza de Zhongzheng)</span></div>
+              <div class="dish"><strong>Olla individual de caldo claro</strong> (清湯) con ternera, col, tofu firme y arroz. 🟠 Sin setas, sin ajo y sin salsa. ~600 kcal · 42 g P · 22 g G · 58 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~14 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan B de transporte:</strong> bus desde Chiayi, ~2,5 h. Desde la estación de alta velocidad salen 5 al día, de 08:40 a 13:10. Llegas incluso antes que en tren. <strong>Plan lluvia:</strong> el bosque con lluvia fina es fantástico; con lluvia fuerte, recorre solo el tramo de los árboles gigantes.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 21 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d21" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">IX</div>
+    <div class="day-info">
+      <h2>Jueves 21 — Amanecer y bajada a Tainan</h2>
+      <p>Zhushan · tren Senli · arroz con pavo · Shennong Street · Garden Night Market</p>
+    </div>
+    <div class="day-badge">Amanecer · el día largo</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d21">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">05:15 — Mar de nubes</div>
+        <div class="card-title">Zhushan · bosque</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🌄</div>
+          <div class="time-content">
+            <span class="time-label">05:15 — Tren del amanecer</span>
+            <div class="activity-name">Zhushan, 2.451 m, frente al Yushan</div>
+            <div class="activity-detail">El sol sale por detrás de la montaña más alta de Taiwán, así que asoma más tarde que el amanecer de tabla (06:40): calcula hacia las 07:00. Hará entre 0 y 5 °C. La mejor luz es la de <strong>antes</strong>, con el perfil de las cumbres en naranja.</div>
+            <div class="activity-meta"><span class="tag price">150 TWD la ida</span><span class="tag photo">📷 Trípode · bracketing ±2</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍳</div>
+          <div class="time-content">
+            <span class="time-label">08:15 — Desayuno</span>
+            <div class="activity-name">En el hotel o en la plaza</div>
+            <div class="activity-detail">Congee, huevos y té (el de alta montaña es oolong: taza pequeña). ~400 kcal · 20 g P · 14 g G · 48 g C. Después, vuelta corta al templo de Shouzhen.</div>
+            <div class="activity-meta"><span class="tag fodmap">🟢 Sin youtiao</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚞</div>
+          <div class="time-content">
+            <span class="time-label">10:20 — Tren n.º 2</span>
+            <div class="activity-name">Senli (森里號): bajar en el tren nuevo</div>
+            <div class="activity-detail">Estrenado el 1 de enero de 2027, con ventanales y 97 asientos. En laborable cuesta 1.200 TWD en vez de 1.500.</div>
+            <div class="activity-meta"><span class="tag price">1.200 TWD</span><span class="tag reserve">Reservar</span><span class="tag transport">Llega 14:36</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d21">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">14:45 — Arroz con pavo</div>
+        <div class="card-title">Chiayi</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🦃</div>
+          <div class="time-content">
+            <span class="time-label">14:45 — Comer</span>
+            <div class="activity-name">El plato de Chiayi, donde nació</div>
+            <div class="activity-detail">Pavo, no pollo: llegó con los soldados estadounidenses. Aprovecha también para recoger la maleta.</div>
+            <div class="food-highlight">
+              <div class="resto">噴水雞肉飯 (Penshui) <span>(Zhongshan Rd. 325 · 10:00-21:00)</span></div>
+              <div class="dish"><strong>Arroz con pavo en lonchas</strong> (火雞肉片飯), sin chalota frita, y sopa de vientre de chano. 🟢 ~600 kcal · 42 g P · 18 g G · 68 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~5 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚆</div>
+          <div class="time-content">
+            <span class="time-label">15:50 — Tren TRA</span>
+            <div class="activity-name">Chiayi → Tainan</div>
+            <div class="activity-detail">Tren local rápido, con EasyCard. La estación de TRA está en el centro de Tainan; la de alta velocidad, no.</div>
+            <div class="activity-meta"><span class="tag transport">~45 min</span><span class="tag price">~4 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d21">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">17:30 — Faroles</div>
+        <div class="card-title">Tainan centro</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag evening">🏮</div>
+          <div class="time-content">
+            <span class="time-label">17:30 — Hora azul 17:54</span>
+            <div class="activity-name">Shennong Street</div>
+            <div class="activity-detail">La calle más antigua del viejo puerto: casas de comerciantes de dos plantas, con la grúa aún en la fachada. Vacía entre semana y con los faroles encendidos.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 f/2.8 · 24-35 mm</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🌙</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Garden Night Market, el grande</div>
+            <div class="activity-detail">El mercado más famoso del sur; abre de jueves a domingo. Hoy toca.</div>
+            <div class="food-highlight">
+              <div class="resto">Tainan Garden (花園夜市) <span>(Hai’an Rd. sec. 3, 533 · ju-do 17:00-24:00)</span></div>
+              <div class="dish"><strong>Gambas o calamar a la brasa</strong> con sal, <strong>ternera a la plancha</strong> sin salsa y papaya. 🟢/🟠 La tortilla de ostras lleva salsa dulce: pídela aparte. ~550 kcal · 42 g P · 16 g G · 58 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Si el amanecer sale nublado:</strong> no madrugues por madrugar; duerme y vuelve a los árboles gigantes a las 07:00, solo para ti. <strong>Si no hay plaza en el Senli:</strong> tren n.º 6 a las 12:50 (llega 17:25) o bus; pierdes Shennong Street hoy, pero cabe mañana.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 22 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d22" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">X</div>
+    <div class="day-info">
+      <h2>Viernes 22 — Tainan y Anping</h2>
+      <p>Sopa de ternera · Confucio · Chihkan · Tree House · ocaso en Yuguang</p>
+    </div>
+    <div class="day-badge">La capital vieja</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d22">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">07:15 — Desayuno de Tainan</div>
+        <div class="card-title">Centro histórico</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🍜</div>
+          <div class="time-content">
+            <span class="time-label">07:15 — Sopa de ternera</span>
+            <div class="activity-name">El desayuno por el que se madruga</div>
+            <div class="activity-detail">Ternera del matadero de esa noche, cortada cruda y escaldada con el caldo en la mesa. Solo tiene sentido temprano.</div>
+            <div class="food-highlight">
+              <div class="resto">Six Thousand (六千牛肉湯) <span>(Hai’an Rd. sec. 1, 63 · ju-do 05:00-11:00)</span></div>
+              <div class="dish"><strong>Sopa de ternera</strong> con jengibre y un cuenco de arroz. 🟠 El caldo puede llevar cebolla: come la carne y deja caldo. ~450 kcal · 35 g P · 12 g G · 50 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~6 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🏯</div>
+          <div class="time-content">
+            <span class="time-label">08:45 — Confucio</span>
+            <div class="activity-name">Templo de Confucio y Chihkan Tower</div>
+            <div class="activity-detail">La primera escuela de la isla (1665), en rojo teja y casi sin gente a primera hora. Chihkan fue un fuerte holandés: Tainan fue capital durante más de dos siglos. Entre los dos, los almacenes Hayashi (1932), con templo sintoísta en la azotea.</div>
+            <div class="activity-meta"><span class="tag transport">A pie</span><span class="tag photo">📷 Muros rojos · luz lateral</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d22">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:15 — Gambas</div>
+        <div class="card-title">West Central</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🦐</div>
+          <div class="time-content">
+            <span class="time-label">12:15 — Comer</span>
+            <div class="activity-name">Arroz con gambas al carbón</div>
+            <div class="activity-detail">Un solo plato desde hace un siglo: arroz salteado con caldo de gamba.</div>
+            <div class="food-highlight">
+              <div class="resto">矮仔成蝦仁飯 <span>(Hai’an Rd. sec. 1, 66 · 08:30-19:30 · cierra martes)</span></div>
+              <div class="dish"><strong>Arroz con gambas</strong>, <strong>huevo de pato</strong> frito y sopa de almejas con jengibre. 🟠 Lleva cebolleta: pide solo la parte verde. ~600 kcal · 30 g P · 20 g G · 75 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~5 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">☕</div>
+          <div class="time-content">
+            <span class="time-label">13:15 — Pausa</span>
+            <div class="activity-name">Café en una casa vieja</div>
+            <div class="activity-detail">Tainan ha convertido medio casco antiguo en cafeterías. Café solo o té: 🟢.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d22">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">14:30 — El viejo puerto</div>
+        <div class="card-title">Anping · Yuguang</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🌳</div>
+          <div class="time-content">
+            <span class="time-label">14:30 — Raíces</span>
+            <div class="activity-name">Anping Tree House y Fuerte Zeelandia</div>
+            <div class="activity-detail">Un almacén de la Tait & Co. engullido por los banianos. Al lado, lo que queda del fuerte que levantaron los holandeses en 1624.</div>
+            <div class="activity-meta"><span class="tag price">~50-70 TWD cada uno</span><span class="tag transport">Taxi 15 min</span><span class="tag photo">📷 16-18 mm · HDR suave</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">🌇</div>
+          <div class="time-content">
+            <span class="time-label">16:45 — Ocaso 17:39</span>
+            <div class="activity-name">Playa de Yuguang</div>
+            <div class="activity-detail">Isla con pinar y arena oscura, donde los de aquí van a ver caer el sol al mar. Es el único ocaso de mar abierto del viaje hasta Tai O.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Siluetas · hora azul 17:54-18:03</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🌙</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Dadong Night Market</div>
+            <div class="activity-detail">El mercado de los viernes, con mucho menos turismo que el Garden.</div>
+            <div class="food-highlight">
+              <div class="resto">Dadong (大東夜市) <span>(Linsen Rd. sec. 1, 276 · lu, ma y vi 18:00-01:00)</span></div>
+              <div class="dish"><strong>Pollo o ternera a la plancha</strong> sin salsa, <strong>maíz asado</strong> (media mazorca) y arroz. 🟢/🟠 ~600 kcal · 45 g P · 18 g G · 62 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> Museo de Arte de Tainan (edificio 2, de Shigeru Ban; cierra lunes) y Blueprint Park bajo techo, 13:00-21:00. En enero el sur es seco y soleado: es la mejor apuesta de sol del viaje.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 23 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d23" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">XI</div>
+    <div class="day-info">
+      <h2>Sábado 23 — Kaohsiung y vuelo a Macao</h2>
+      <p>Congee de chano · Dome of Light · arroz con pato · Largo do Senado de noche</p>
+    </div>
+    <div class="day-badge">Día de traslado</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d23">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">07:45 — Último Tainan</div>
+        <div class="card-title">Tainan · tren</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🥣</div>
+          <div class="time-content">
+            <span class="time-label">07:45 — Congee de chano</span>
+            <div class="activity-name">El pescado de Tainan</div>
+            <div class="activity-detail">El chano (虱目魚) se cría en las lagunas de la ciudad. Congee suelto, más sopa que papilla.</div>
+            <div class="food-highlight">
+              <div class="resto">A-Han (阿憨鹹粥) <span>(Gongyuan S. Rd. 169 · 06:30-14:00 · cierra miércoles)</span></div>
+              <div class="dish"><strong>Congee de chano</strong> (虱目魚粥) sin ajo frito ni youtiao. 🟢/🟠 ~400 kcal · 30 g P · 12 g G · 42 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~5 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚆</div>
+          <div class="time-content">
+            <span class="time-label">10:30 — Tren TRA</span>
+            <div class="activity-name">Tainan → Kaohsiung</div>
+            <div class="activity-detail">Con la maleta. En Kaohsiung hay taquillas en la estación principal y en Formosa Boulevard.</div>
+            <div class="activity-meta"><span class="tag transport">~35-50 min</span><span class="tag price">~3 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d23">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">11:45 — Vidrio y pato</div>
+        <div class="card-title">Kaohsiung</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🌈</div>
+          <div class="time-content">
+            <span class="time-label">11:45 — Metro</span>
+            <div class="activity-name">Dome of Light, Formosa Boulevard</div>
+            <div class="activity-detail">4.500 paneles de vidrio en el vestíbulo del metro, obra de Narcissus Quagliata. Se fotografía tumbado, desde el centro.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Gran angular cenital</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🦆</div>
+          <div class="time-content">
+            <span class="time-label">12:30 — Comer</span>
+            <div class="activity-name">Arroz con pato en Yancheng</div>
+            <div class="activity-detail">Barrio del puerto viejo, a dos paradas por la línea naranja.</div>
+            <div class="food-highlight">
+              <div class="resto">Duck Zhen (鴨肉珍) <span>(Wufu 4th Rd. 258 · mi-do 10:00-20:20)</span></div>
+              <div class="dish"><strong>Pato en lonchas</strong> con arroz blanco y verdura, la salsa aparte. 🟠 El arroz normal lleva jugo con chalota. ~600 kcal · 38 g P · 22 g G · 60 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~4 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d23">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">14:45 — Cambio de mundo</div>
+        <div class="card-title">Aeropuerto · Macao</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag transit">✈️</div>
+          <div class="time-content">
+            <span class="time-label">16:55 — BR833</span>
+            <div class="activity-name">Kaohsiung → Macao</div>
+            <div class="activity-detail">El metro rojo llega a la terminal. En el aeropuerto a las 14:55. Gasta las monedas o recarga la EasyCard para otro viaje.</div>
+            <div class="activity-meta"><span class="tag transport">Llega 18:40</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚕</div>
+          <div class="time-content">
+            <span class="time-label">19:15 — Taxi</span>
+            <div class="activity-name">Aeropuerto → centro histórico</div>
+            <div class="activity-detail">Sin visado. En Macao aceptan dólares de Hong Kong 1:1: guarda HKD, porque las patacas no valen fuera.</div>
+            <div class="activity-meta"><span class="tag price">~100 MOP</span><span class="tag transport">~20 min</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">20:15 — Cena</span>
+            <div class="activity-name">Congee de cangrejo en la plaza</div>
+            <div class="food-highlight">
+              <div class="resto">Wong Chi Kei (黃枝記) <span>(Largo do Senado 17 · hasta las 21:00)</span></div>
+              <div class="dish"><strong>Congee de cangrejo</strong> o arroz blanco con pollo. 🟢 Los fideos y el wonton, su fama, son 🔴. Si llegas tarde, onigiri. ~450 kcal · 28 g P · 9 g G · 62 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~12 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag evening">🌊</div>
+          <div class="time-content">
+            <span class="time-label">21:00 — Paseo</span>
+            <div class="activity-name">Largo do Senado</div>
+            <div class="activity-detail">La calçada portuguesa en olas, vacía y mojada de luces.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 A ras de suelo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> el plan ya es casi todo bajo techo. <strong>Si prefieres llegar con luz:</strong> el vuelo de Air Macau de las 14:40 llega a las 16:15; a cambio, Kaohsiung se queda en nada.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 24 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d24" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">XII</div>
+    <div class="day-info">
+      <h2>Domingo 24 — La Macao portuguesa</h2>
+      <p>São Paulo al amanecer · Monte · Riquexó · Lilau · A-Má · Penha al ocaso</p>
+    </div>
+    <div class="day-badge">Patrimonio UNESCO</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d24">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">06:50 — Sin nadie</div>
+        <div class="card-title">São Paulo · Monte</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag morning">⛪</div>
+          <div class="time-content">
+            <span class="time-label">06:50 — Amanecer 07:06</span>
+            <div class="activity-name">Ruinas de São Paulo</div>
+            <div class="activity-detail">La fachada de 1640, el único resto de la mayor iglesia católica de Asia. Los leones, el dragón y los caracteres chinos de la piedra cuentan Macao mejor que una guía. A las 09:00 será imposible, y más en domingo.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Frontal · líneas rectas</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🏰</div>
+          <div class="time-content">
+            <span class="time-label">07:45 — Fortaleza</span>
+            <div class="activity-name">Monte y las callejas de detrás</div>
+            <div class="activity-detail">Cañones apuntando a los casinos. Baja por la Rua de Tomás Vieira hacia São Lázaro, la calle más portuguesa.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Grand Lisboa entre cañones</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🛒</div>
+          <div class="time-content">
+            <span class="time-label">09:30 — Mercado</span>
+            <div class="activity-name">Mercado Vermelho (1936) y desayuno</div>
+            <div class="activity-detail">Tres plantas de pescado, carne y verdura en un edificio art déco de ladrillo.</div>
+            <div class="food-highlight">
+              <div class="resto">Congee de barrio <span>(calles junto al Mercado Vermelho · sin local concreto verificado)</span></div>
+              <div class="dish">Congee de <strong>pescado</strong> con jengibre. 🟢 ~350 kcal · 24 g P · 7 g G · 46 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~4 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d24">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:15 — Comida macaense</div>
+        <div class="card-title">Sidónio Pais</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🍛</div>
+          <div class="time-content">
+            <span class="time-label">12:15 — Comer</span>
+            <div class="activity-name">Una de las primeras cocinas de fusión del mundo</div>
+            <div class="activity-detail">Portugal, Malaca, Goa y Cantón en un plato. Aquí la cocinó Aida de Jesus hasta pasados los cien años.</div>
+            <div class="food-highlight">
+              <div class="resto">Riquexó <span>(Av. de Sidónio Pais 69 · 12:00-21:30)</span></div>
+              <div class="dish"><strong>Sardinas a la brasa</strong> con arroz y ensalada. 🟢 El <strong>minchi</strong>, carne picada con patata y huevo, es el plato que hay que probar: 🟠 lleva cebolla, comparte o pide media. ~600 kcal · 40 g P · 28 g G · 45 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~10 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag rest">🛏️</div>
+          <div class="time-content">
+            <span class="time-label">13:45 — Pausa</span>
+            <div class="activity-name">Descanso en el hotel</div>
+            <div class="activity-detail">Domingo por la tarde es el peor momento en el centro: mejor descansar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d24">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">15:15 — De Lilau a Penha</div>
+        <div class="card-title">Barra · Penha</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">💛</div>
+          <div class="time-content">
+            <span class="time-label">15:15 — Barrio</span>
+            <div class="activity-name">Largo do Lilau, Casa del Mandarín y templo de A-Má</div>
+            <div class="activity-detail">La plaza donde empezó la ciudad portuguesa y, abajo, el templo de 1488 que le dio nombre. El templo cierra a las 18:00.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Amarillos y verdes</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">🌇</div>
+          <div class="time-content">
+            <span class="time-label">17:00 — Ocaso 18:08</span>
+            <div class="activity-name">Colina de Penha</div>
+            <div class="activity-detail">La capilla cierra a las 16:00, pero el mirador no. Zhuhai enfrente, los puentes y la Torre de Macao, con el sol cayendo en China.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Hora azul 18:23-18:32</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🐟</div>
+          <div class="time-content">
+            <span class="time-label">19:00 — Cena</span>
+            <div class="activity-name">Portugal en Asia</div>
+            <div class="activity-detail">Aquí sí puedes pedir en portugués y te entienden.</div>
+            <div class="food-highlight">
+              <div class="resto">A Lorcha <span>(Rua do Almirante Sérgio, junto a A-Má · 18:30-22:30 · cierra martes)</span></div>
+              <div class="dish"><strong>Peixe grelhado sem alho</strong> con patata cocida, o bacalhau assado. 🟢 El arroz de marisco lleva sofrito: 🟠. ~600 kcal · 48 g P · 24 g G · 38 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~30 €</span><span class="tag reserve">Reservar</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag evening">🎰</div>
+          <div class="time-content">
+            <span class="time-label">21:00 — Neón</span>
+            <div class="activity-name">Grand Lisboa</div>
+            <div class="activity-detail">El casino-loto, desde fuera. Entrar un minuto a mirar también es Macao.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Exposición corta · ISO 800</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> Museo de Macao, dentro del Monte (cierra lunes), y la Casa del Mandarín (cierra miércoles; verificar). Con la calçada mojada, repite el Senado al anochecer.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 25 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d25" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral long">XIII</div>
+    <div class="day-info">
+      <h2>Lunes 25 — Coloane, ferry y el Peak</h2>
+      <p>Coloane · Taipa · ferry a Sheung Wan · Lugard Road en hora azul</p>
+    </div>
+    <div class="day-badge">La foto de Hong Kong</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d25">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">09:00 — Pueblo de pescadores</div>
+        <div class="card-title">Coloane · Taipa</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag morning">🛶</div>
+          <div class="time-content">
+            <span class="time-label">09:00 — Coloane</span>
+            <div class="activity-name">Capilla de São Francisco Xavier y el paseo</div>
+            <div class="activity-detail">La Macao sin casinos: capilla crema, calles de 2 m, pescado secándose y China a 200 m de agua. Desayuna antes, en el hotel: huevos, fruta y té. ~350 kcal · 18 g P · 13 g G · 40 g C.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Bus ~40 min</span><span class="tag photo">📷 Pasteles · 35 mm</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🏘️</div>
+          <div class="time-content">
+            <span class="time-label">11:00 — Taipa</span>
+            <div class="activity-name">Taipa Village y las Casas-Museo</div>
+            <div class="activity-detail">Villas verdes de 1921 frente a la réplica de Venecia. Rua do Cunha, de paso: es la calle turística.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Taxi 10 min</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d25">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:00 — Parrilla y ferry</div>
+        <div class="card-title">Taipa · Outer Harbour</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🐙</div>
+          <div class="time-content">
+            <span class="time-label">12:00 — Comer</span>
+            <div class="activity-name">Parrilla portuguesa de barrio</div>
+            <div class="food-highlight">
+              <div class="resto">A Petisqueira <span>(Rua de São João 15, Taipa · cocina lu-vi 12:00-14:30)</span></div>
+              <div class="dish"><strong>Pescado del día o pulpo a la brasa</strong> sem alho, con patata. 🟢 ~600 kcal · 46 g P · 24 g G · 40 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~25 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">⛴️</div>
+          <div class="time-content">
+            <span class="time-label">14:30 — TurboJET</span>
+            <div class="activity-name">Outer Harbour → Sheung Wan</div>
+            <div class="activity-detail">Recoge la maleta a las 13:15 y llega a la terminal sobre las 13:50. La maleta grande se factura y se paga aparte. Siéntate a babor si el mar está en calma.</div>
+            <div class="activity-meta"><span class="tag price">194 MOP</span><span class="tag transport">~1 h</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d25">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">16:45 — Lugard Road</div>
+        <div class="card-title">Victoria Peak</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag golden">🌃</div>
+          <div class="time-content">
+            <span class="time-label">16:45 — Ocaso 18:06</span>
+            <div class="activity-name">Lugard Road Lookout, gratis</div>
+            <div class="activity-detail">A 15-20 min a pie de la Peak Tower, por un paseo llano. Es la misma foto que la terraza de pago, con más ángulo y menos codos. Sube en el <strong>bus 15</strong>, por el piso de arriba; el Peak Tram tiene cola a esta hora.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">Bus 15 ~40 min</span><span class="tag photo">📷 Hora azul 18:22-18:31 · trípode</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">20:00 — Cena</span>
+            <div class="activity-name">El arroz en cazuela de los de aquí</div>
+            <div class="activity-detail">De los más queridos de la isla, y a dos calles del hotel. Habrá cola: apúntate y pasea.</div>
+            <div class="food-highlight">
+              <div class="resto">Kwan Kee (坤記煲仔小菜) <span>(Queen’s Rd. West 263, Sai Ying Pun · 17:00-22:30)</span></div>
+              <div class="dish">Cazuela de <strong>ternera con huevo</strong> o de <strong>pollo</strong>, con la soja aparte. 🟠 Sin salchicha ni setas. ~700 kcal · 36 g P · 22 g G · 88 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~13 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Si el Peak está en la nube:</strong> no subas; cámbialo por el martes o el miércoles, y hoy haz la hora azul desde el Star Ferry. <strong>Si no hay ferry por viento:</strong> bus del puente HZMB, que sale las 24 horas.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 26 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d26" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">XIV</div>
+    <div class="day-info">
+      <h2>Martes 26 — Lantau</h2>
+      <p>Teleférico · Gran Buda · Tai O sobre pilotes · ocaso en el mar</p>
+    </div>
+    <div class="day-badge">Aventura · día entero</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d26">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">09:00 — Por el aire</div>
+        <div class="card-title">Tung Chung · Ngong Ping</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🫖</div>
+          <div class="time-content">
+            <span class="time-label">07:30 — Desayuno</span>
+            <div class="activity-name">Dim sum con carrito</div>
+            <div class="activity-detail">Casa de té centenaria: carritos, mesas compartidas y jubilados con el periódico.</div>
+            <div class="food-highlight">
+              <div class="resto">Lin Heung Lau (蓮香樓) <span>(Des Voeux Rd. Central, Sheung Wan · desde las 06:00)</span></div>
+              <div class="dish"><strong>Cheung fun</strong>, <strong>har gow</strong> y arroz con pollo al vapor. 🟢/🟠 ~450 kcal · 25 g P · 14 g G · 55 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~10 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🚠</div>
+          <div class="time-content">
+            <span class="time-label">10:00 — Teleférico</span>
+            <div class="activity-name">Ngong Ping 360</div>
+            <div class="activity-detail">25 minutos y 5,7 km sobre la bahía y el aeropuerto. Abre a las 10:00 entre semana; llega 15 min antes con la entrada comprada. La revisión anual es del 12 al 15 de enero, así que hoy funciona.</div>
+            <div class="activity-meta"><span class="tag reserve">Comprar online</span><span class="tag transport">MTR Tung Chung ~40 min</span><span class="tag photo">📷 Cristal: pega el objetivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🪷</div>
+          <div class="time-content">
+            <span class="time-label">10:45 — Gran Buda</span>
+            <div class="activity-name">Tian Tan y monasterio de Po Lin</div>
+            <div class="activity-detail">268 escalones hasta los 34 m de bronce. Con nube baja, espera: se abre y se cierra en minutos.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Contrapicado · siluetas</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d26">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">12:15 — Cocina de monasterio</div>
+        <div class="card-title">Po Lin</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🥬</div>
+          <div class="time-content">
+            <span class="time-label">12:15 — Comer</span>
+            <div class="activity-name">Cocina budista, un aliado inesperado</div>
+            <div class="activity-detail">La tradición budista china no usa <strong>ajo, cebolla, puerro ni chalota</strong>. Quedan dos trampas: setas y gluten de trigo.</div>
+            <div class="food-highlight">
+              <div class="resto">Comedor del monasterio de Po Lin <span>(Ngong Ping · 11:30-17:00)</span></div>
+              <div class="dish"><strong>Tofu firme</strong>, verduras de hoja y arroz. 🟢/🟠 Aparta setas y seitán. ~500 kcal · 22 g P · 16 g G · 65 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~14 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚌</div>
+          <div class="time-content">
+            <span class="time-label">13:45 — Bus 21</span>
+            <div class="activity-name">Ngong Ping → Tai O</div>
+            <div class="activity-detail">Baja por la costa sur. Unos 20 min; sale cada hora más o menos.</div>
+            <div class="activity-meta"><span class="tag transport">~20 min</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d26">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">14:15 — Pueblo sobre el agua</div>
+        <div class="card-title">Tai O</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🛖</div>
+          <div class="time-content">
+            <span class="time-label">14:15 — Pilotes</span>
+            <div class="activity-name">Tai O</div>
+            <div class="activity-detail">Los tanka viven sobre pilotes desde hace siglos, a 30 km de Central. Camina hasta la antigua comisaría, hoy hotel. El barquito de los delfines dura 20 min: por el paseo entre las casas vale la pena; por los delfines, no.</div>
+            <div class="activity-meta"><span class="tag price">Barca, verificar</span><span class="tag photo">📷 Marea alta = reflejos</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">🌅</div>
+          <div class="time-content">
+            <span class="time-label">17:20 — Ocaso 18:08</span>
+            <div class="activity-name">Paseo marítimo de Tai O</div>
+            <div class="activity-detail">Los autocares ya se han ido. El sol cae sobre el estuario del río Perla, con el puente de Macao al fondo.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Hora azul 18:23-18:32</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚌</div>
+          <div class="time-content">
+            <span class="time-label">18:45 — Vuelta</span>
+            <div class="activity-name">Bus 11 a Tung Chung y MTR</div>
+            <div class="activity-detail">Consulta en la parada la frecuencia de la tarde.</div>
+            <div class="activity-meta"><span class="tag transport">~1 h 45</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍲</div>
+          <div class="time-content">
+            <span class="time-label">20:45 — Cena</span>
+            <div class="activity-name">Dim sum tardío en Sheung Wan</div>
+            <div class="food-highlight">
+              <div class="resto">Dim Sum Square <span>(Jervois St. 78 · 10:00-22:00)</span></div>
+              <div class="dish"><strong>Arroz con costilla al vapor</strong> sin ajo y <strong>cheung fun de gamba</strong>. 🟢/🟠 ~550 kcal · 30 g P · 17 g G · 68 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~10 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Si el teleférico para por viento:</strong> bus 23 desde Tung Chung, ~45 min. <strong>Plan lluvia:</strong> cambia el día por el miércoles, o haz isla: tranvía, mercados cubiertos de Wan Chai, Tai Kwun y la noche en Central.</div>
+  </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 27 ENE ============ -->
+<div class="day-section" data-day-section>
+  <div class="day-header d27" role="button" tabindex="0" aria-expanded="true">
+    <div class="day-numeral">XV</div>
+    <div class="day-info">
+      <h2>Miércoles 27 — Lion Rock y despedida</h2>
+      <p>Lion Rock · Nan Lian · Choi Hung · Monster Building · tranvía · vuelo 00:15</p>
+    </div>
+    <div class="day-badge">Cumbre + último neón</div>
+    <span class="chev" aria-hidden="true"></span>
+  </div>
+  <div class="day-body">
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-card-header d27">
+        <div class="card-block">Mañana</div>
+        <div class="card-date">07:30 — La cumbre</div>
+        <div class="card-title">Lion Rock · Diamond Hill</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag food">🥣</div>
+          <div class="time-content">
+            <span class="time-label">07:00 — Desayuno</span>
+            <div class="activity-name">Congee y a caminar</div>
+            <div class="food-highlight">
+              <div class="resto">Sang Kee Congee (生記粥品) <span>(Burd St. 7, Sheung Wan · lu-sá desde las 06:30)</span></div>
+              <div class="dish">Congee de <strong>vientre de pescado</strong> o de <strong>ternera</strong>, con jengibre. 🟢 ~400 kcal · 28 g P · 9 g G · 48 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~5 €</span><span class="tag warning">💶 Solo efectivo</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🦁</div>
+          <div class="time-content">
+            <span class="time-label">08:15 — Caminata</span>
+            <div class="activity-name">Lion Rock, 495 m</div>
+            <div class="activity-detail">El león de roca que da nombre al espíritu de la ciudad: la gente de los bloques de abajo levantó Hong Kong mirándolo. 2,5-3 h ida y vuelta desde Wong Tai Sin, con mucha escalera y tramos sin valla arriba. Lleva 1,5 l de agua.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">MTR Wong Tai Sin</span><span class="tag photo">📷 Kowloon entero a tus pies</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag morning">🌸</div>
+          <div class="time-content">
+            <span class="time-label">11:45 — Calma</span>
+            <div class="activity-name">Jardín Nan Lian y convento de Chi Lin</div>
+            <div class="activity-detail">Jardín Tang y convento de madera ensamblada sin un solo clavo, rodeados de torres. Contraste puro.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 Pabellón dorado · 50 mm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d27">
+        <div class="card-block">Mediodía</div>
+        <div class="card-date">13:00 — Color y hormigón</div>
+        <div class="card-title">Choi Hung · Quarry Bay</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🏀</div>
+          <div class="time-content">
+            <span class="time-label">13:00 — Arcoíris</span>
+            <div class="activity-name">Canchas de Choi Hung</div>
+            <div class="activity-detail">En la azotea del aparcamiento. Es un barrio, no un plató: foto rápida y en silencio.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">MTR 1 parada</span><span class="tag photo">📷 Color plano · sol alto</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag afternoon">🏢</div>
+          <div class="time-content">
+            <span class="time-label">13:50 — Colmena</span>
+            <div class="activity-name">Monster Building</div>
+            <div class="activity-detail">Cinco bloques de los sesenta en forma de E. Fotografía desde el patio mirando arriba y respeta los carteles: los vecinos están cansados.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag transport">MTR ~25 min</span><span class="tag photo">📷 16 mm vertical</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🚋</div>
+          <div class="time-content">
+            <span class="time-label">14:30 — Ding Ding</span>
+            <div class="activity-name">Tranvía a Central, piso de arriba</div>
+            <div class="activity-detail">El transporte más barato y el mejor travelling de la isla. Delante del todo.</div>
+            <div class="activity-meta"><span class="tag price">~3 HKD</span><span class="tag transport">~45 min</span><span class="tag photo">📷 Ráfaga desde el morro</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🦆</div>
+          <div class="time-content">
+            <span class="time-label">15:30 — Comer</span>
+            <div class="activity-name">Oca asada, sin cola</div>
+            <div class="activity-detail">A las 15:30 ya no hay cola.</div>
+            <div class="food-highlight">
+              <div class="resto">Yat Lok (一樂燒鵝) <span>(Stanley St. 34-38 · 10:00-20:30)</span></div>
+              <div class="dish"><strong>Oca asada con arroz</strong> y verdura, sin salsa de ciruela. 🟢/🟠 ~750 kcal · 42 g P · 38 g G · 58 g C.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~13 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-card-header d27">
+        <div class="card-block">Tarde</div>
+        <div class="card-date">16:45 — Cerrar el círculo</div>
+        <div class="card-title">Sheung Wan · aeropuerto</div>
+      </div>
+      <div class="day-card-body">
+        <div class="time-block">
+          <div class="time-tag afternoon">🌀</div>
+          <div class="time-content">
+            <span class="time-label">16:45 — Incienso</span>
+            <div class="activity-name">Templo de Man Mo</div>
+            <div class="activity-detail">Las espirales de incienso, con la última luz entrando por el patio. Cierra a las 18:00.</div>
+            <div class="activity-meta"><span class="tag free">Gratis</span><span class="tag photo">📷 f/2.8 · ISO 1600 · rayos</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag golden">⛴️</div>
+          <div class="time-content">
+            <span class="time-label">17:40 — Ocaso 18:08</span>
+            <div class="activity-name">Último Star Ferry, ida y vuelta</div>
+            <div class="activity-detail">Empezaste el viaje en esta bahía. Hora azul desde el agua, 18:23-18:32.</div>
+            <div class="activity-meta"><span class="tag price">~10 HKD</span><span class="tag photo">📷 1/250 · ISO alto</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag food">🍚</div>
+          <div class="time-content">
+            <span class="time-label">19:15 — Cena</span>
+            <div class="activity-name">Algo ligero antes de volar</div>
+            <div class="food-highlight">
+              <div class="resto">Dim Sum Square <span>(Jervois St. 78 · 10:00-22:00)</span></div>
+              <div class="dish"><strong>Cheung fun</strong> y arroz con pollo al vapor. 🟢 ~450 kcal · 26 g P · 13 g G · 58 g C. Ducha, si el hotel te deja.</div>
+            </div>
+            <div class="activity-meta"><span class="tag price">~8 €</span></div>
+          </div>
+        </div>
+        <div class="time-block">
+          <div class="time-tag transit">🧳</div>
+          <div class="time-content">
+            <span class="time-label">20:30 — Facturar en la ciudad</span>
+            <div class="activity-name">Hong Kong Station → aeropuerto</div>
+            <div class="activity-detail">Cathay admite maletas en la estación hasta las 23:00 y hasta 90 min antes del vuelo. Sin maleta, Airport Express y puerta. CX291 a las <strong>00:15</strong>, llega a Bruselas a las 07:20 del jueves 28.</div>
+            <div class="activity-meta"><span class="tag transport">24 min</span><span class="tag reserve">CX291</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="backup">
+    <div class="backup-icon">☔</div>
+    <div class="backup-text"><strong>Plan lluvia:</strong> sin Lion Rock: roca mojada y sin vistas. Cámbialo por Wong Tai Sin, Nan Lian, Tai Kwun y una última ronda de tranvía. <strong>Si el Peak falló el lunes,</strong> hoy es la última oportunidad: súbelo en lugar del Star Ferry y vuelve a las 19:15.</div>
+  </div>
+  </div>
+</div>
+
+<details class="map-panel fold-panel" id="food-panel">
+  <summary>
+    <span class="map-sum-icon">🥗</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Guía gastronómica · FODMAP</span>
+      <span class="map-sum-sub">Semáforo de 16 platos · los sitios imprescindibles</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="sub-label">Semáforo de platos</div>
+  <div class="dish-grid">
+    <div class="dish-card">
+      <div class="dname">Congee de pescado o cerdo <small>· 粥</small></div>
+      <div class="ddesc">Arroz deshecho, proteína y jengibre. <strong>El salvavidas del viaje.</strong> Sin youtiao y solo la parte verde de la cebolleta.</div>
+      <div class="dkcal">~350-400 kcal · 25 g P · 7 g G · 46 g C</div>
+    </div>
+    <div class="dish-card">
+      <div class="dname">Cheung fun <small>· 腸粉 · rollito de arroz</small></div>
+      <div class="ddesc">Lámina de arroz con gamba o ternera y soja. Pide la salsa aparte: algunas llevan ajo.</div>
+      <div class="dkcal">~400-450 kcal · 24 g P · 12 g G · 58 g C</div>
+    </div>
+    <div class="dish-card">
+      <div class="dname">Pollo blanco <small>· 白切雞</small></div>
+      <div class="ddesc">Escalfado y templado, con arroz <em>blanco</em> (el cocido en caldo suele llevar ajo). Jengibre sí, salsa de chile no.</div>
+      <div class="dkcal">~600 kcal · 45 g P · 24 g G · 50 g C</div>
+    </div>
+    <div class="dish-card">
+      <div class="dname">Pescado al vapor <small>· 清蒸魚</small></div>
+      <div class="ddesc">Con soja, jengibre y aceite caliente. Aparta el blanco de la cebolleta.</div>
+      <div class="dkcal">~550-600 kcal · 46 g P · 19 g G · 52 g C</div>
+    </div>
+    <div class="dish-card">
+      <div class="dname">Arroz con pavo <small>· 火雞肉飯</small></div>
+      <div class="ddesc">El plato de Chiayi. Sin chalota frita (不要紅蔥頭).</div>
+      <div class="dkcal">~600 kcal · 42 g P · 18 g G · 68 g C</div>
+    </div>
+    <div class="dish-card">
+      <div class="dname">Peixe grelhado <small>· Macao</small></div>
+      <div class="ddesc">Pescado a la brasa <em>sem alho</em> con patata. Como en Oporto.</div>
+      <div class="dkcal">~600 kcal · 47 g P · 24 g G · 38 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Arroz en cazuela <small>· 煲仔飯</small></div>
+      <div class="ddesc">Bien con ternera, huevo o pollo. Salchicha, setas y salsa, fuera o aparte.</div>
+      <div class="dkcal">~700 kcal · 35 g P · 22 g G · 88 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Oca o char siu con arroz <small>· 燒鵝 · 叉燒</small></div>
+      <div class="ddesc">Correcto con arroz blanco y verdura. El adobo puede llevar ajo: ración normal, sin salsa extra.</div>
+      <div class="dkcal">~750 kcal · 42 g P · 38 g G · 58 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Har gow <small>· 蝦餃</small></div>
+      <div class="ddesc">Gamba en masa de almidón de trigo y tapioca. Lleva poco fructano, pero no hay ficha del plato completo.</div>
+      <div class="dkcal">~45 kcal la pieza · 3 g P · 1 g G · 6 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Sopa de ternera de Tainan <small>· 牛肉湯</small></div>
+      <div class="ddesc">La carne, perfecta; el caldo, según la casa, con cebolla.</div>
+      <div class="dkcal">~450 kcal · 35 g P · 12 g G · 50 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Tortilla de ostras <small>· 蚵仔煎</small></div>
+      <div class="ddesc">Almidón de batata, huevo y ostra. La salsa rosa es el problema: aparte.</div>
+      <div class="dkcal">~500 kcal · 18 g P · 25 g G · 50 g C</div>
+    </div>
+    <div class="dish-card amber">
+      <div class="dname">Oolong de alta montaña <small>· 高山茶</small></div>
+      <div class="ddesc">Cargado y en vaso grande puede sentar mal: taza pequeña e infusión corta. El té verde es más seguro.</div>
+      <div class="dkcal">~0 kcal</div>
+    </div>
+    <div class="dish-card red">
+      <div class="dname">Fideos de trigo y wonton <small>· 麵 · 雲吞</small></div>
+      <div class="ddesc">Monash no da ración baja para los fideos de trigo. Cámbialos por <strong>河粉</strong> o <strong>米粉</strong>, de arroz.</div>
+      <div class="dkcal">~500 kcal · 25 g P · 12 g G · 72 g C</div>
+    </div>
+    <div class="dish-card red">
+      <div class="dname">Bollos, bao y youtiao <small>· 包 · 油條</small></div>
+      <div class="ddesc">Trigo en cantidad. El bollo de piña suma lactosa.</div>
+      <div class="dkcal">~250-350 kcal · 7 g P · 11 g G · 45 g C</div>
+    </div>
+    <div class="dish-card red">
+      <div class="dname">Sopas dulces de judía <small>· 紅豆 · 綠豆</small></div>
+      <div class="ddesc">Judía roja y mungo: altas en FODMAP.</div>
+      <div class="dkcal">~250 kcal · 9 g P · 1 g G · 52 g C</div>
+    </div>
+    <div class="dish-card red">
+      <div class="dname">Tofu apestoso y leche doble piel <small>· 臭豆腐 · 雙皮奶</small></div>
+      <div class="ddesc">Fermentado, frito y con ajo el primero; lactosa pura la segunda.</div>
+      <div class="dkcal">~350 kcal · 14 g P · 20 g G · 28 g C</div>
+    </div>
+  </div>
+  <div class="light-note" style="margin-bottom:1rem">Criterio: lista de Monash para comer fuera en Asia (jengibre, soja, sésamo, vinagre y verde de la cebolleta, sí; ajo, cebolla, chalota y judía mungo, no). Los platos completos no están analizados. Kcal y macros, aproximados. Confirma las raciones en la app de Monash.</div>
+  <div class="sub-label">Los imprescindibles</div>
+  <div class="resto-grid">
+    <div class="resto-card">
+      <h4>Mui Kee Congee</h4>
+      <div class="where">Mong Kok · 07:00-15:00 · cierra martes</div>
+      <p>Desayuno del día 13. Congee en olla de latón, dentro de un mercado municipal.</p>
+      <div class="meta"><span class="tag price">5-8 €</span><span class="tag fodmap">🟢</span><span class="tag warning">💶 Efectivo</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Panxi</h4>
+      <div class="where">Lago Liwan, Cantón · 10:30-22:00</div>
+      <p>Yum cha del día 15, en pabellones sobre el agua.</p>
+      <div class="meta"><span class="tag price">10-15 €</span><span class="tag fodmap">🟢 / 🟠</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Puesto 60 de Ningxia</h4>
+      <div class="where">Taipéi · cierra lunes</div>
+      <p>Cena del día 17. Arroz con pollo, sin chalota.</p>
+      <div class="meta"><span class="tag price">2-4 €</span><span class="tag fodmap">🟢</span><span class="tag warning">💶 Efectivo</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>A Cheng Goose</h4>
+      <div class="where">Jilin Rd. 105, Taipéi · 11:30-20:00</div>
+      <p>Comida del día 18. Ganso ahumado de Yunlin.</p>
+      <div class="meta"><span class="tag price">8-12 €</span><span class="tag fodmap">🟢 / 🟠</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Penshui</h4>
+      <div class="where">Zhongshan Rd. 325, Chiayi · 10:00-21:00</div>
+      <p>Comida del día 21. El arroz con pavo original.</p>
+      <div class="meta"><span class="tag price">3-5 €</span><span class="tag fodmap">🟢</span><span class="tag warning">💶 Efectivo</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Six Thousand</h4>
+      <div class="where">Hai’an Rd. sec. 1, 63, Tainan · ju-do 05:00-11:00</div>
+      <p>Desayuno del día 22. Sopa de ternera de madrugada.</p>
+      <div class="meta"><span class="tag price">5-7 €</span><span class="tag fodmap">🟠</span><span class="tag warning">💶 Efectivo</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Riquexó y A Lorcha</h4>
+      <div class="where">Macao</div>
+      <p>Comida y cena del día 24. Macaense de casa y Portugal a la brasa.</p>
+      <div class="meta"><span class="tag price">10-30 €</span><span class="tag fodmap">🟢 Brasa</span><span class="tag reserve">A Lorcha</span></div>
+    </div>
+    <div class="resto-card">
+      <h4>Kwan Kee</h4>
+      <div class="where">Queen’s Rd. West 263 · 17:00-22:30</div>
+      <p>Cena del día 25. El arroz en cazuela de la isla.</p>
+      <div class="meta"><span class="tag price">11-16 €</span><span class="tag fodmap">🟠</span><span class="tag warning">💶 Efectivo</span></div>
+    </div>
+  </div>
+  <div class="light-note">Souvenir: libro de cocina cantonesa o taiwanesa en inglés, de tapa dura y con fotos. Mira en Eslite, en Taipéi o en Hong Kong.</div>
+  </div>
+</details>
+
+<details class="map-panel fold-panel" id="photo-panel">
+  <summary>
+    <span class="map-sum-icon">📷</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Spots fotográficos</span>
+      <span class="map-sum-sub">La regla de los nueve minutos · 12 spots con momento, focal y ajustes</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="photo-grid">
+    <div class="photo-card wide">
+      <h4>⚙ Equipo y la regla del viaje</h4>
+      <div class="photo-detail"><strong>Sigma 18-50 f/2.8 siempre puesto</strong>; el 16-50 de kit, para cuando necesites 16 mm (Monster Building, Dome of Light, Tree House). Trípode ligero todas las tardes. <strong>La regla:</strong> cerca del trópico el sol cae casi en vertical, así que la hora dorada es corta y la azul dura <strong>nueve minutos</strong>. Llega 45 minutos antes, compón con luz y no te muevas. Para calle: prioridad a la apertura, f/4, ISO auto con mínimo 1/250. De noche con neón: expón para las luces, -1 EV. Tres baterías: el frío de Zhushan se come una.</div>
+      <div class="photo-meta">Aplica a todos los días</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Bahía desde Tsim Sha Tsui</h4>
+      <div class="photo-detail">El perfil de la isla. Espera a que el cielo y las ventanas tengan la misma luz.</div>
+      <div class="photo-meta">Día 13 · 18:13-18:22 · f/8 · 4-10 s</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Leones de Foshan</h4>
+      <div class="photo-detail">Colócate en el lateral, con el tejado detrás. Dispara a la caída, no al salto.</div>
+      <div class="photo-meta">Día 16 · 10:00 · 50 mm · 1/800 · AF-C</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Torre de Cantón</h4>
+      <div class="photo-detail">Desde Haixinsha, con reflejo en el río. Vertical.</div>
+      <div class="photo-meta">Día 15 · 18:17-18:26 · f/8 · 2-6 s</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Taipéi 101</h4>
+      <div class="photo-detail">Desde las seis rocas de Elephant Mountain. Una roca de primer término da escala.</div>
+      <div class="photo-meta">Día 18 · 17:43-17:52 · 24-35 mm · trípode</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Escalera de Jiufen</h4>
+      <div class="photo-detail">A-Mei desde el rellano de enfrente. Con lluvia, mejor.</div>
+      <div class="photo-meta">Día 19 · 17:42-17:51 · 18 mm · 2-4 s</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Bosque de Alishan</h4>
+      <div class="photo-detail">Niebla entre cipreses rojos: capas y una pasarela que lleve la vista.</div>
+      <div class="photo-meta">Día 20 · 15:00-17:00 · 35-50 mm · -0,7 EV</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Amanecer en Zhushan</h4>
+      <div class="photo-detail">Silueta del Yushan antes de que salga el sol. Luego, bracketing.</div>
+      <div class="photo-meta">Día 21 · desde 06:15 · f/8 · ±2 EV</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Shennong Street</h4>
+      <div class="photo-detail">Faroles y madera, calle vacía.</div>
+      <div class="photo-meta">Día 21 · 17:54-18:03 · f/2.8 · 24 mm</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 São Paulo sin nadie</h4>
+      <div class="photo-detail">De frente al alba, y desde un lado con la escalinata.</div>
+      <div class="photo-meta">Día 24 · 06:50-07:40 · f/8 · 18 mm</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Lugard Road</h4>
+      <div class="photo-detail">La foto de Hong Kong. Apoya el trípode en la barandilla; vibra menos.</div>
+      <div class="photo-meta">Día 25 · 18:22-18:31 · 18-24 mm · f/8 · 3-8 s</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Tai O</h4>
+      <div class="photo-detail">Pilotes y reflejos con marea alta. Mira la tabla de mareas de Tai O la víspera.</div>
+      <div class="photo-meta">Día 26 · 16:30-18:30 · 35 mm</div>
+    </div>
+    <div class="photo-card">
+      <h4>📷 Man Mo</h4>
+      <div class="photo-detail">Espirales de incienso con un rayo de luz.</div>
+      <div class="photo-meta">Día 27 · 16:45 · f/2.8 · ISO 1600</div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<details class="map-panel fold-panel" id="booking-panel">
+  <summary>
+    <span class="map-sum-icon">🎫</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">A reservar / verificar</span>
+      <span class="map-sum-sub">Lo primero: hotel de Alishan · después, 22 de diciembre y 1 de enero</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="booking-list">
+    <div class="booking-item">
+      <div class="booking-dot done"></div>
+      <div>
+        <div class="booking-name">Vuelos Bruselas ⇄ Hong Kong (Cathay Pacific)</div>
+        <div class="booking-when">CX294 ma 12, 11:50 → 06:35 (+1) · CX291 ju 28, 00:15 → 07:20 · maleta de 23 kg y pasillo</div>
+      </div>
+      <div class="booking-urgency">✅ Comprado</div>
+      <div class="booking-price">870 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Hotel en Alishan · 20 → 21 ene</div>
+        <div class="booking-when">Dentro del parque, a pie de la estación. Muy poca oferta</div>
+      </div>
+      <div class="booking-urgency">🔴 Ya</div>
+      <div class="booking-price">~156-173 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Alta velocidad Taipéi → Chiayi · mi 20, ~06:30</div>
+        <div class="booking-when">Abre 28 días antes, a medianoche de Taiwán. Horario nuevo previsto para principios de 2027: confirmar</div>
+      </div>
+      <div class="booking-urgency">🔴 22 dic, 17:00 (España)</div>
+      <div class="booking-price">~30 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Vuelos Cantón → Taipéi y Kaohsiung → Macao</div>
+        <div class="booking-when">EVA BR708 do 17, 11:25 → 13:35 · EVA BR833 sá 23, 16:55 → 18:40 · con maleta</div>
+      </div>
+      <div class="booking-urgency">🔴 Antes del 28 dic</div>
+      <div class="booking-price">184 € + 137 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Tren forestal de subida · n.º 1, mi 20, 09:00 → 13:55</div>
+        <div class="booking-when">afrts.forest.gov.tw, con pasaporte. Se agota en minutos. Plan B: bus desde Chiayi</div>
+      </div>
+      <div class="booking-urgency">🔴 1 ene, 02:00 (España)</div>
+      <div class="booking-price">600 TWD</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Tren del amanecer a Zhushan · ju 21</div>
+        <div class="booking-when">Online hasta las 12:00 del día 20, o en la taquilla de Alishan hasta las 16:30</div>
+      </div>
+      <div class="booking-urgency">🔴 1 ene, 02:00 (España)</div>
+      <div class="booking-price">150 TWD</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot red"></div>
+      <div>
+        <div class="booking-name">Bajada en el Senli · n.º 2, ju 21, 10:20 → 14:36</div>
+        <div class="booking-when">Plan B: n.º 6, 12:50 → 17:25, 600 TWD</div>
+      </div>
+      <div class="booking-urgency">🔴 1 ene, 02:00 (España)</div>
+      <div class="booking-price">1.200 TWD</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot yellow"></div>
+      <div>
+        <div class="booking-name">Tren Hong Kong → Cantón · ju 14, ~10:30</div>
+        <div class="booking-when">West Kowloon → Guangzhou South. Venta 15 días antes</div>
+      </div>
+      <div class="booking-urgency">🟡 30 dic</div>
+      <div class="booking-price">251 HKD</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot yellow"></div>
+      <div>
+        <div class="booking-name">Resto de hoteles · 6 estancias</div>
+        <div class="booking-when">Con cancelación gratuita</div>
+      </div>
+      <div class="booking-urgency">🟡 Antes del 31 dic</div>
+      <div class="booking-price">~1.020 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot yellow"></div>
+      <div>
+        <div class="booking-name">Templo del Clan Chen · vi 15, 09:00</div>
+        <div class="booking-when">Reserva online con pasaporte. Cierra martes</div>
+      </div>
+      <div class="booking-urgency">🟡 Antes del 10 ene</div>
+      <div class="booking-price">10 CNY</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot green"></div>
+      <div>
+        <div class="booking-name">A Lorcha, Macao · do 24, 19:00</div>
+        <div class="booking-when">Mesa para uno. Cierra martes</div>
+      </div>
+      <div class="booking-urgency">🟢 17 ene</div>
+      <div class="booking-price">25-35 €</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot green"></div>
+      <div>
+        <div class="booking-name">Ngong Ping 360 · ma 26, 10:00</div>
+        <div class="booking-when">Mantenimiento del 12 al 15 de enero: el 26 no afecta</div>
+      </div>
+      <div class="booking-urgency">🟢 19 ene</div>
+      <div class="booking-price">verificar</div>
+    </div>
+    <div class="booking-item">
+      <div class="booking-dot green"></div>
+      <div>
+        <div class="booking-name">Ferry TurboJET · lu 25, 14:30</div>
+        <div class="booking-when">Outer Harbour → Sheung Wan</div>
+      </div>
+      <div class="booking-urgency">🟢 22 ene</div>
+      <div class="booking-price">194 MOP</div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<details class="map-panel fold-panel" id="budget-panel">
+  <summary>
+    <span class="map-sum-icon">💶</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Presupuesto estimado</span>
+      <span class="map-sum-sub">~3.361 € todo incluido · rango 3.000-3.700 € · 870 € ya pagados</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="budget-box">
+    <div class="budget-row"><span class="budget-label">Vuelos Bruselas ⇄ Hong Kong<small>Cathay Pacific, maleta y asientos</small></span><span class="budget-value">870 €</span></div>
+    <div class="budget-row"><span class="budget-label">Vuelos Cantón → Taipéi y Kaohsiung → Macao<small>184 + 137, con maleta de 23 kg</small></span><span class="budget-value">321 €</span></div>
+    <div class="budget-row"><span class="budget-label">Alojamiento, 14 noches<small>Hong Kong 92 · Cantón 141 · Taipéi 204 · Alishan 156 · Tainan 88 · Macao 195 · Hong Kong 300</small></span><span class="budget-value">~1.176 €</span></div>
+    <div class="budget-row"><span class="budget-label">Trenes y ferry<small>Cantón 27 · alta velocidad 30 · Alishan 58 · Tainan y Kaohsiung 8 · ferry 21</small></span><span class="budget-value">~144 €</span></div>
+    <div class="budget-row"><span class="budget-label">Aeropuertos, metro, taxis y DiDi</span><span class="budget-value">~130 €</span></div>
+    <div class="budget-row"><span class="budget-label">Entradas y teleférico</span><span class="budget-value">~70 €</span></div>
+    <div class="budget-row"><span class="budget-label">Comidas, 15 días<small>~29 € al día: desayuno 5 · comida 9 · cena 12 · café y fruta 3</small></span><span class="budget-value">~430 €</span></div>
+    <div class="budget-row"><span class="budget-label">eSIM y seguro</span><span class="budget-value">~75 €</span></div>
+    <div class="budget-row"><span class="budget-label">Chaqueta ligera de plumas</span><span class="budget-value">~60 €</span></div>
+    <div class="budget-row"><span class="budget-label">Libro de cocina</span><span class="budget-value">~35 €</span></div>
+    <div class="budget-row"><span class="budget-label">Maastricht ⇄ aeropuerto de Bruselas</span><span class="budget-value">~50 €</span></div>
+    <div class="budget-row total"><span class="budget-label">Total estimado</span><span class="budget-value">~3.361 € (rango 3.000-3.700 €)</span></div>
+  </div>
+  </div>
+</details>
+
+<details class="map-panel fold-panel" id="checklist-panel">
+  <summary>
+    <span class="map-sum-icon">✅</span>
+    <span class="map-sum-text">
+      <span class="map-sum-title">Checklist pre-viaje</span>
+      <span class="map-sum-sub">Documentos · dinero · apps · mochila · salud · plazos</span>
+    </span>
+    <span class="chev"></span>
+  </summary>
+  <div class="fold-body">
+  <div class="check-grid">
+    <div class="check-card">
+      <h4>🪪 Documentos</h4>
+      <div class="check-item">Pasaporte con más de 6 meses de validez</div>
+      <div class="check-item">China: sin visado hasta 30 días (prórroga hasta el 31/12/2028)</div>
+      <div class="check-item">Tarjeta de llegada de China: en las 72 h previas al 14</div>
+      <div class="check-item">TWAC de Taiwán: en los 3 días previos al 17</div>
+      <div class="check-item">Hong Kong y Macao: sin visado ni formulario previo</div>
+      <div class="check-item">Seguro de viaje con senderismo</div>
+    </div>
+    <div class="check-card">
+      <h4>💴 Dinero y conexión</h4>
+      <div class="check-item">Revolut o N26 + otra tarjeta, en bolsillos distintos</div>
+      <div class="check-item">Alipay verificado en casa, con tarjeta vinculada (la revisión puede tardar 24 h)</div>
+      <div class="check-item">eSIM que cubra China con salida a Google y WhatsApp</div>
+      <div class="check-item">Efectivo: sacar HKD y TWD al llegar</div>
+    </div>
+    <div class="check-card">
+      <h4>📱 Apps</h4>
+      <div class="check-item">Octopus App for Tourists</div>
+      <div class="check-item">Alipay (con DiDi y metro dentro)</div>
+      <div class="check-item">Amap y Google Maps sin conexión</div>
+      <div class="check-item">T Express (alta velocidad de Taiwán) y Taiwan Railway</div>
+      <div class="check-item">Pleco o Google Translate con chino descargado</div>
+      <div class="check-item">Monash FODMAP</div>
+      <div class="check-item">HK Observatory y CWA de Taiwán, para el tiempo</div>
+    </div>
+    <div class="check-card">
+      <h4>🎒 Mochila</h4>
+      <div class="check-item">a6400 + Sigma 18-50 + kit 16-50, trípode, 3 baterías</div>
+      <div class="check-item">Frontal, guantes finos y gorro para Zhushan</div>
+      <div class="check-item">Forro polar y chubasquero</div>
+      <div class="check-item">Mochila de 20-25 l para subir a Alishan sin maleta</div>
+      <div class="check-item">Adaptadores: tipo G (Hong Kong y Macao) y A/C/I (China); A en Taiwán (110 V)</div>
+      <div class="check-item">Snacks seguros y botella</div>
+    </div>
+    <div class="check-card">
+      <h4>🩺 Salud</h4>
+      <div class="check-item">Sin vacunas obligatorias desde Europa</div>
+      <div class="check-item">Medicación habitual en cabina, con receta</div>
+      <div class="check-item">Tarjetas FODMAP en chino, en foto</div>
+      <div class="check-item">Alishan, a 2.200 m: agua y sin prisas la primera tarde</div>
+    </div>
+    <div class="check-card">
+      <h4>⏰ Plazos</h4>
+      <div class="check-item">22 dic, 17:00 — alta velocidad del día 20</div>
+      <div class="check-item">30 dic — tren a Cantón</div>
+      <div class="check-item">1 ene, 02:00 — trenes de Alishan</div>
+      <div class="check-item">5 ene — Alipay verificado</div>
+      <div class="check-item">11 ene — tarjeta de llegada de China</div>
+      <div class="check-item">14 ene — TWAC</div>
+      <div class="check-item">20 ene, 16:30 — cartel con la hora del tren del amanecer</div>
+    </div>
+  </div>
+  </div>
+</details>
+
+<div class="tile-strip" style="margin-top:3rem"></div>
+<div class="footer" style="margin-top:0">
+  <p>Mar de China · plan de 14 noches · enero de 2027</p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+/* ---------- Días colapsables ---------- */
+(function () {
+  var KEY = 'mar-de-china-plan-collapsed';
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-day-section]'));
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(sections.map(function (s, i) { return s.classList.contains('collapsed') ? i : -1; }).filter(function (i) { return i >= 0; })));
+    } catch (e) {}
+  }
+  function setCollapsed(sec, collapsed) {
+    sec.classList.toggle('collapsed', collapsed);
+    sec.querySelector('.day-header').setAttribute('aria-expanded', String(!collapsed));
+  }
+  sections.forEach(function (sec, i) {
+    if (saved.indexOf(i) >= 0) setCollapsed(sec, true);
+    var head = sec.querySelector('.day-header');
+    head.addEventListener('click', function () { setCollapsed(sec, !sec.classList.contains('collapsed')); save(); });
+    head.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); }
+    });
+  });
+  document.querySelectorAll('[data-days]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var collapse = b.getAttribute('data-days') === 'collapse';
+      sections.forEach(function (sec) { setCollapsed(sec, collapse); });
+      save();
+    });
+  });
+})();
+
+/* ---------- Mapa ---------- */
+(function () {
+  var COLORS = {"13": "#8c1f56", "14": "#8f3a1c", "15": "#a5511c", "16": "#b04420", "17": "#46388a", "18": "#34509a", "19": "#74306f", "20": "#2f5a35", "21": "#9a5a1c", "22": "#a93221", "23": "#1f7f8c", "24": "#2a6399", "25": "#3f8a86", "26": "#1f6e55", "27": "#17585a"};
+  var DAYS = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27];
+  // ★ = zona donde duermes; 'days' son los días en los que cuenta para el encuadre
+  var BASES = [
+    {"days": [13], "name": "Zona base · Yau Ma Tei", "note": "noche del 13", "q": "Yau Ma Tei, Hong Kong", "lat": 22.31113, "lon": 114.17167},
+    {"days": [14, 15, 16], "name": "Zona base · Shangxiajiu", "note": "noches 14-16", "q": "Shangxiajiu Pedestrian Street Guangzhou", "lat": 23.11675, "lon": 113.24157},
+    {"days": [17, 18, 19], "name": "Zona base · Taipei Main Station", "note": "noches 17-19", "q": "Taipei Main Station", "lat": 25.05118, "lon": 121.51671},
+    {"days": [20], "name": "Zona base · Alishan", "note": "noche del 20", "q": "Alishan National Forest Recreation Area hotels", "lat": 23.51129, "lon": 120.80367},
+    {"days": [21, 22], "name": "Zona base · West Central", "note": "noches 21-22", "q": "West Central District, Tainan", "lat": 22.9953, "lon": 120.19712},
+    {"days": [23, 24], "name": "Zona base · centro de Macao", "note": "noches 23-24", "q": "Rua da Felicidade, Macau", "lat": 22.195, "lon": 113.53736},
+    {"days": [25, 26, 27], "name": "Zona base · Sai Ying Pun", "note": "noches 25-26", "q": "Sai Ying Pun, Hong Kong", "lat": 22.28732, "lon": 114.14362}
+  ];
+  var P = [
+    [13, "Mui Kee Congee", "09:15 · desayuno", "Mui Kee Congee, Fa Yuen Street, Hong Kong", 22.32087, 114.17066],
+    [13, "Tim Ho Wan Sham Shui Po", "12:00 · dim sum", "Tim Ho Wan, Fuk Wing Street, Sham Shui Po", 22.32906, 114.16632],
+    [13, "Mercado de fruta", "13:30 · Yau Ma Tei", "Yau Ma Tei Wholesale Fruit Market", 22.31226, 114.16855],
+    [13, "Paseo de Tsim Sha Tsui", "17:00 · ocaso 17:58", "Tsim Sha Tsui Promenade, Hong Kong", 22.2933, 114.1705],
+    [13, "Hing Kee", "19:00 · cena", "Hing Kee Restaurant, 15 Temple Street, Hong Kong", 22.31136, 114.17011],
+    [13, "Temple Street", "20:15 · neón", "Temple Street Night Market, Hong Kong", 22.30652, 114.16998],
+    [14, "West Kowloon", "09:15 · tren", "Hong Kong West Kowloon Station", 22.30431, 114.16494],
+    [14, "Yinji Shangxiajiu", "13:00 · comida", "银记肠粉 宝华路 广州", 23.11948, 113.23671],
+    [14, "Mercado Qingping", "14:30", "清平中药材市场 广州", 23.11177, 113.23801],
+    [14, "Isla de Shamian", "15:30 · ocaso 18:01", "Shamian Island Guangzhou", 23.10949, 113.23945],
+    [14, "Taotaoju", "19:00 · cena", "陶陶居 龙津西路 广州", 23.12499, 113.23078],
+    [14, "Yongqing Fang", "20:30 · noche", "永庆坊 广州", 23.11749, 113.23205],
+    [15, "Templo del Clan Chen", "09:00", "Chen Clan Ancestral Hall Guangzhou", 23.13255, 113.23478],
+    [15, "Panxi", "11:15 · yum cha", "泮溪酒家 广州", 23.12403, 113.23091],
+    [15, "Enning Road", "13:00", "恩宁路 广州", 23.11868, 113.23388],
+    [15, "Haixinsha", "17:15 · ocaso 18:01", "Haixinsha Guangzhou", 23.11357, 113.31908],
+    [15, "Bingsheng Taste", "19:15 · cena", "炳胜品味 天河东路 广州", 23.13692, 113.32898],
+    [16, "Templo Ancestral", "10:00 · danza del león", "Foshan Ancestral Temple", 23.03154, 113.10756],
+    [16, "Lingnan Tiandi", "12:30 · comida", "Lingnan Tiandi Foshan", 23.03236, 113.10998],
+    [16, "Horno Nanfeng", "14:15", "Nanfeng Ancient Kiln Foshan", 23.00822, 113.07289],
+    [16, "Chaoji", "19:30 · cena", "超记煲仔饭 珠光路 广州", 23.12058, 113.2655],
+    [17, "Dihua Street", "16:15", "Dihua Street, Taipei", 25.0551, 121.50998],
+    [17, "Muelle de Dadaocheng", "17:00 · ocaso 17:26", "Dadaocheng Wharf, Taipei", 25.05651, 121.50752],
+    [17, "Ningxia Night Market", "18:30 · cena", "Ningxia Night Market, Taipei", 25.05668, 121.51536],
+    [18, "Templo de Longshan", "07:15", "Lungshan Temple, Taipei", 25.03731, 121.49987],
+    [18, "玄米御握", "08:45 · desayuno", "玄米御握 民生西路 台北", 25.05745, 121.52087],
+    [18, "Memorial CKS", "10:00 · guardia", "Chiang Kai-shek Memorial Hall", 25.0355, 121.52018],
+    [18, "A Cheng Goose", "12:00 · comida", "A Cheng Goose, Jilin Road 105, Taipei", 25.05641, 121.53036],
+    [18, "Elephant Mountain", "16:00 · ocaso 17:27", "Elephant Mountain, Taipei", 25.02738, 121.57096],
+    [18, "Linjiang Night Market", "19:00 · cena", "Linjiang Street Night Market, Taipei", 25.03014, 121.55427],
+    [19, "Cascada de Shifen", "10:00", "Shifen Waterfall", 25.04896, 121.78745],
+    [19, "Houtong", "13:15 · gatos", "Houtong Cat Village", 25.0872, 121.82681],
+    [19, "Jiufen · A-Mei", "15:30 · hora azul 17:42", "A-Mei Teahouse Jiufen", 25.10856, 121.84361],
+    [19, "Jiufen Xingyu", "18:15 · cena", "Jiufen Xingyu Restaurant", 25.10863, 121.84351],
+    [20, "Estación de Chiayi", "09:00 · tren n.º 1", "Chiayi Train Station", 23.47908, 120.44121],
+    [20, "Fenqihu", "11:30 · bento", "Fenchihu Hotel, Fenqihu", 23.50525, 120.69553],
+    [20, "Estación de Alishan", "13:55", "Alishan Railway Station", 23.51008, 120.80421],
+    [20, "Estanques de las Hermanas", "15:00", "Sister Ponds, Alishan", 23.51893, 120.81418],
+    [20, "Árboles gigantes", "15:45", "Alishan Giant Tree Cluster Trail", 23.51674, 120.80961],
+    [21, "Zhushan", "05:15 · amanecer", "Zhushan Sunrise Observation Deck", 23.51031, 120.82369],
+    [21, "Penshui, arroz con pavo", "14:45 · comida", "噴水雞肉飯 中山路325號 嘉義", 23.47982, 120.44919],
+    [21, "Shennong Street", "17:30 · hora azul 17:54", "Shennong Street, Tainan", 22.99752, 120.19649],
+    [21, "Garden Night Market", "19:00 · cena", "Tainan Garden Night Market", 23.01124, 120.20023],
+    [22, "Six Thousand", "07:15 · sopa de ternera", "六千牛肉湯 台南", 22.98922, 120.19485],
+    [22, "Templo de Confucio", "08:45", "Tainan Confucius Temple", 22.99053, 120.20404],
+    [22, "Almacenes Hayashi", "11:00", "Hayashi Department Store, Tainan", 22.99179, 120.20252],
+    [22, "Chihkan Tower", "11:30", "Chihkan Tower, Tainan", 22.99748, 120.20254],
+    [22, "Arroz con gambas", "12:15 · comida", "矮仔成蝦仁飯 台南", 22.98898, 120.19523],
+    [22, "Anping Tree House", "14:30", "Anping Tree House, Tainan", 23.00345, 120.15978],
+    [22, "Playa de Yuguang", "16:45 · ocaso 17:39", "Yuguang Island, Tainan", 22.98099, 120.15583],
+    [22, "Dadong Night Market", "19:00 · cena", "Dadong Night Market, Tainan", 22.98261, 120.21934],
+    [23, "A-Han, congee", "07:45 · desayuno", "阿憨鹹粥 公園南路 台南", 23.00157, 120.20632],
+    [23, "Dome of Light", "11:45", "Formosa Boulevard Station, Kaohsiung", 22.63139, 120.30191],
+    [23, "Duck Zhen", "12:30 · comida", "鴨肉珍 五福四路258號 高雄", 22.62493, 120.28117],
+    [23, "Aeropuerto de Kaohsiung", "14:55 · BR833", "Kaohsiung International Airport", 22.571, 120.341],
+    [23, "Wong Chi Kei", "20:15 · cena", "Wong Chi Kei, Largo do Senado, Macau", 22.1942, 113.54021],
+    [24, "Ruinas de São Paulo", "06:50 · amanecer", "Ruins of St. Paul's, Macau", 22.19746, 113.54086],
+    [24, "Fortaleza del Monte", "07:45", "Mount Fortress, Macau", 22.19679, 113.5423],
+    [24, "Mercado Vermelho", "09:30", "Red Market, Macau", 22.20534, 113.54476],
+    [24, "Riquexó", "12:15 · comida", "Riquexó, Avenida de Sidónio Pais 69, Macau", 22.20179, 113.55188],
+    [24, "Largo do Lilau", "15:15", "Lilau Square, Macau", 22.18839, 113.535],
+    [24, "Templo de A-Má", "16:00", "A-Ma Temple, Macau", 22.18617, 113.53128],
+    [24, "Colina de Penha", "17:00 · ocaso 18:08", "Chapel of Our Lady of Penha, Macau", 22.18679, 113.53515],
+    [24, "A Lorcha", "19:00 · cena", "A Lorcha, Macau", 22.18704, 113.53116],
+    [25, "Coloane", "09:00", "Chapel of St. Francis Xavier, Coloane", 22.11689, 113.55148],
+    [25, "Taipa Village", "11:00", "Rua do Cunha, Taipa", 22.15353, 113.557],
+    [25, "A Petisqueira", "12:00 · comida", "A Petisqueira, Taipa", 22.15336, 113.55618],
+    [25, "Outer Harbour", "14:30 · ferry", "Outer Harbour Ferry Terminal, Macau", 22.1971, 113.55905],
+    [25, "Lugard Road", "16:45 · ocaso 18:06", "Lugard Road Lookout, Hong Kong", 22.27814, 114.14678],
+    [25, "Kwan Kee", "20:00 · cena", "Kwan Kee Claypot Rice, 263 Queen's Road West", 22.28704, 114.14303],
+    [26, "Lin Heung Lau", "07:30 · desayuno", "Lin Heung Lau, Des Voeux Road Central, Sheung Wan", 22.28668, 114.15229],
+    [26, "Teleférico Tung Chung", "10:00", "Ngong Ping 360 Tung Chung Terminal", 22.29034, 113.93836],
+    [26, "Gran Buda", "10:45", "Tian Tan Buddha, Hong Kong", 22.25549, 113.90808],
+    [26, "Comedor de Po Lin", "12:15 · comida", "Po Lin Monastery Restaurant", 22.25585, 113.90766],
+    [26, "Tai O", "14:15 · ocaso 18:08", "Tai O Promenade, Hong Kong", 22.2525, 113.86108],
+    [26, "Dim Sum Square", "20:45 · cena", "Dim Sum Square, Jervois Street, Hong Kong", 22.28489, 114.15138],
+    [27, "Sang Kee Congee", "07:00 · desayuno", "Sang Kee Congee Shop, Burd Street, Hong Kong", 22.28531, 114.15168],
+    [27, "Wong Tai Sin", "08:15 · inicio", "Wong Tai Sin Temple, Hong Kong", 22.34273, 114.19326],
+    [27, "Lion Rock", "09:45 · cumbre", "Lion Rock, Hong Kong", 22.35227, 114.18704],
+    [27, "Nan Lian Garden", "11:45", "Nan Lian Garden, Hong Kong", 22.33962, 114.20452],
+    [27, "Choi Hung", "13:00", "Choi Hung Estate basketball court", 22.33453, 114.20719],
+    [27, "Monster Building", "13:50", "Yick Cheong Building, Quarry Bay", 22.28409, 114.21232],
+    [27, "Yat Lok", "15:30 · oca", "Yat Lok Restaurant, Stanley Street, Hong Kong", 22.2825, 114.1553],
+    [27, "Templo de Man Mo", "16:45", "Man Mo Temple, Hollywood Road, Hong Kong", 22.28397, 114.1502],
+    [27, "Star Ferry Central", "17:40 · ocaso 18:08", "Central Star Ferry Pier, Hong Kong", 22.28624, 114.16143],
+    [27, "Hong Kong Station", "20:30 · facturar", "Hong Kong Station In-town Check-in", 22.28483, 114.15808]
+  ];
+  var pts = []; var count = {};
+  P.forEach(function (r) { count[r[0]] = (count[r[0]] || 0) + 1; pts.push({ day: r[0], n: count[r[0]], name: r[1], note: r[2], q: r[3], lat: r[4], lon: r[5] }); });
+
+  function gmaps(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var panel = document.getElementById('map-panel');
+  var map = null, layer = null, current = 'all';
+
+  function pinIcon(bg, label, base) {
+    return L.divIcon({
+      className: '',
+      html: '<div class="pin' + (base ? ' base' : '') + '" style="background:' + bg + '"><span>' + label + '</span></div>',
+      iconSize: base ? [30, 30] : [26, 26],
+      iconAnchor: base ? [15, 30] : [13, 26],
+      tooltipAnchor: [0, base ? -30 : -26]
+    });
+  }
+  function addMarker(p, color, label, base) {
+    var m = L.marker([p.lat, p.lon], { icon: pinIcon(color, label, base), keyboard: true, title: p.name, zIndexOffset: base ? 1000 : 0 });
+    m.bindTooltip('<b>' + esc(p.name) + '</b><small>' + esc(p.note) + ' · clic → Google Maps</small>', { direction: 'top', className: 'trip-tip' });
+    m.on('click', function () { window.open(gmaps(p.q), '_blank', 'noopener'); });
+    m.addTo(layer);
+    return m;
+  }
+  function chip(p, color, label) {
+    return '<a class="map-chip" target="_blank" rel="noopener" href="' + gmaps(p.q) + '"><b style="background:' + color + '">' + label + '</b>' + esc(p.name) + '</a>';
+  }
+  function draw(filter) {
+    current = filter;
+    layer.clearLayers();
+    var bounds = [], html = '';
+    DAYS.forEach(function (d) {
+      if (filter !== 'all' && +filter !== d) return;
+      var dp = pts.filter(function (p) { return p.day === d; });
+      L.polyline(dp.map(function (p) { return [p.lat, p.lon]; }), { color: COLORS[d], weight: 2.5, opacity: 0.55, dashArray: '5 7' }).addTo(layer);
+      dp.forEach(function (p) { addMarker(p, COLORS[d], p.n, false); bounds.push([p.lat, p.lon]); });
+      if (filter !== 'all') html += dp.map(function (p) { return chip(p, COLORS[d], p.n); }).join('');
+    });
+    BASES.forEach(function (b) {
+      addMarker(b, '#9a7226', '★', true);
+      if (filter === 'all' || b.days.indexOf(+filter) >= 0) { bounds.push([b.lat, b.lon]); html = filter === 'all' ? html + chip(b, '#9a7226', '★') : chip(b, '#9a7226', '★') + html; }
+    });
+    document.getElementById('map-chips').innerHTML = html;
+    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
+  }
+  function init() {
+    if (map || typeof L === 'undefined') return;
+    map = L.map('trip-map', { scrollWheelZoom: false, tap: true });
+    var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    var esriAttr = 'Tiles &copy; <a href="https://www.esri.com">Esri</a>';
+    var styles = {
+      'Claro': L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &mdash; <a href="https://www.hotosm.org/">HOT</a>' }),
+      'Calles': L.tileLayer(ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr + ' &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap' }),
+      'Topo': L.tileLayer(ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr + ' &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap' }),
+      'Satélite': L.layerGroup([
+        L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr + ' &mdash; Esri, Maxar, Earthstar Geographics' }),
+        L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+      ])
+    };
+    var STYLE_KEY = 'mar-de-china-plan-map-style-v1', styleName = 'Claro';
+    try { var sv = localStorage.getItem(STYLE_KEY); if (sv && styles[sv]) styleName = sv; } catch (e) {}
+    styles[styleName].addTo(map);
+    L.control.layers(styles, null, { position: 'topright', collapsed: true }).addTo(map);
+    map.on('baselayerchange', function (e) { try { localStorage.setItem(STYLE_KEY, e.name); } catch (err) {} });
+    layer = L.layerGroup().addTo(map);
+    map.on('focus', function () { map.scrollWheelZoom.enable(); });
+    map.on('blur', function () { map.scrollWheelZoom.disable(); });
+    draw('all');
+  }
+  panel.addEventListener('toggle', function () {
+    if (!panel.open) return;
+    init();
+    if (map) setTimeout(function () { map.invalidateSize(); draw(current); }, 60);
+  });
+  document.querySelectorAll('#map-filters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#map-filters button').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      if (map) draw(b.getAttribute('data-day'));
+    });
+  });
+})();
+</script>
+</body>
+</html>
