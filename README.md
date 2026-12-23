@@ -21,6 +21,7 @@ Self-contained HTML pages generated from trip planning. Each file is a full itin
 | `costa-muro-atlantico-plan.html` | Costa y Muro Atlántico | September 2026 | [🔗](https://igv92.github.io/public-pages/travel-plans/costa-muro-atlantico-plan.html) |
 | `haarlem-bloemendaal-plan.html`  | Haarlem & Bloemendaal  | Oct 2026      | [🔗](https://igv92.github.io/public-pages/travel-plans/haarlem-bloemendaal-plan.html)  |
 | `oporto-plan.html`               | Oporto, Portugal       | Nov 2026      | [🔗](https://igv92.github.io/public-pages/travel-plans/oporto-plan.html)               |
+| `mar-de-china-plan.html`         | Mar de China           | Jan 2027      | [🔗](https://igv92.github.io/public-pages/travel-plans/mar-de-china-plan.html)          |
 
 ## URL pattern
 
